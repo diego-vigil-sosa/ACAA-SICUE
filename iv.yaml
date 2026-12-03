@@ -1,0 +1,5 @@
+lenguaje: python
+entidad: acaa_sicue/plan_de_estudios.py
+automatizar:
+  fichero: Makefile
+  orden: make
