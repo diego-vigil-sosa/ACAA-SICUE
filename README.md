@@ -158,6 +158,15 @@ orden:
 4. [Milestones][milestones] ([en GitHub][milestones-gh]): el M0 modeliza la
    HU1, y el M1 añade sobre ese modelo la lógica de negocio y sus tests.
 
+## Automatización
+
+Las tareas del proyecto se ejecutan con `make` desde la raíz del repositorio.
+Para comprobar la sintaxis de los fuentes de `acaa_sicue/`:
+
+```sh
+make check
+```
+
 ## Documentación adicional
 
 - [Configuración de git y GitHub](docs/configuration.md)
