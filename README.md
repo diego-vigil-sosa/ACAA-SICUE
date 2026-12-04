@@ -55,10 +55,10 @@ En este proyecto, ese criterio se traduce en las siguientes reglas:
 - Una optativa de origen puede cubrirse con una optativa de destino que no esté
   en el plan de origen y tenga ECTS suficientes, ya que esta se incorpora al
   expediente como optativa.
-- El plan debe sumar al menos 24 ECTS en una estancia de medio curso o 45 ECTS
-  en una de curso completo.
-- El **grado de equivalencia** de un plan es el porcentaje de ECTS de origen
-  cubiertos. Un plan es equivalente cuando cubre todas las asignaturas
+- El acuerdo debe sumar al menos 24 ECTS en una estancia de medio curso o 45
+  ECTS en una de curso completo.
+- El **grado de equivalencia** de un acuerdo es el porcentaje de ECTS de origen
+  cubiertos. Un acuerdo es admisible cuando cubre todas las asignaturas
   obligatorias de origen.
 
 ### Por qué es un problema
@@ -114,7 +114,7 @@ candidatas.
 | Combinaciones posibles de asignaturas de destino | C(33, 5) = 237 336 | C(60, 10) ≈ 7,5 · 10¹⁰ |
 
 Como una asignatura de origen puede quedar cubierta por varias de destino, el
-número real de planes posibles es aún mayor. Además, cada falta de plazas o
+número real de acuerdos posibles es aún mayor. Además, cada falta de plazas o
 conflicto de horarios obliga a repetir la búsqueda.
 
 ## Lógica de negocio
@@ -130,7 +130,7 @@ pero con menos peso, porque la normativa da especial peso al contenido.
 
 Con esas coberturas se analiza el acuerdo que propone el estudiante: se
 comprueba si cumple las reglas anteriores, se calcula su grado de equivalencia,
-se indica si es equivalente y qué temas quedan sin cubrir, para que el
+se indica si es admisible y qué temas quedan sin cubrir, para que el
 estudiante sepa antes de la firma qué puede rechazar el coordinador.
 
 ## Validación
