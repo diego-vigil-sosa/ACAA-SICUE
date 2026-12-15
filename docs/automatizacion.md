@@ -200,3 +200,13 @@ este no se limita a la plataforma en la que se generó.
 ![Exportación a pylock.toml](img/o3-pylock.png)
 
 [pip-lock]: https://pip.pypa.io/en/stable/cli/pip_lock/
+
+### Fiabilidad
+
+- **uv, PDM y pip** generaron e instalaron el lockfile con la configuración por
+  defecto.
+- **Poetry**, con la configuración por defecto, consulta el keyring del
+  sistema. Aun así, `poetry sync` terminó sin errores.
+- **Hatch** necesitó la configuración adicional descrita en «Cómo se ha medido».
+
+![Poetry con la configuración por defecto](img/o3-keyring.png)
