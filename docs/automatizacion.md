@@ -93,3 +93,22 @@ por defecto:
   (`PYTHON_KEYRING_BACKEND=keyring.backends.null.Keyring`), para que los
   tiempos no incluyan las consultas al keyring del sistema. Que funciona con la
   configuración por defecto se comprueba en «Fiabilidad».
+
+## Resultados
+
+### Peso
+
+Paquetes que instala la propia herramienta y MB extra respecto a un entorno
+virtual vacío. pip ya viene con Python: su fila solo mide la actualización a la
+última versión.
+
+| | Paquetes | MB |
+| --- | --- | --- |
+| pip | 0 | 2 |
+| uv | 1 | 40 |
+| PDM | 37 | 46 |
+| Hatch | 43 (incluye uv) | 100 |
+| Poetry | 46 | 79 |
+| Poe the Poet | 2 | 5 |
+
+![Peso de cada herramienta](img/o3-peso.png)
