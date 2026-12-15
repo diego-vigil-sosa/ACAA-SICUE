@@ -173,3 +173,19 @@ cuenta de GitHub.
 | Poe the Poet | 9 |
 
 ![Personas con commits en los últimos 12 meses](img/o3-contribuidores.png)
+
+### Estándares: lockfiles
+
+Todas las herramientas leyeron el mismo `pyproject.toml` (PEP 621 y PEP 735) y
+generaron lockfiles con hashes SHA-256.
+
+Para saber si un lockfile sirve para varias plataformas se ha usado colorama:
+pytest solo depende de él en Windows, así que solo aparece en el lockfile si
+este no se limita a la plataforma en la que se generó.
+
+- **uv, PDM y Poetry** incluyen colorama: sus lockfiles sirven para varias
+  plataformas.
+- **pip y Hatch** no lo incluyen: sus lockfiles solo sirven para la plataforma
+  en la que se generan.
+
+![Hashes y plataformas de cada lockfile](img/o3-lockfiles.png)
