@@ -239,3 +239,27 @@ Mediana en segundos de instalar cada gestor de tareas en un contenedor
 | Poe the Poet (con uv) | 0,56 |
 
 ![Instalar el gestor de tareas en un contenedor](img/o3-contenedor-tareas.png)
+
+## Buenas prácticas
+
+- **PyPA, [Tool recommendations][pypa-tools]:** es neutral a propósito («this
+  document does not seek to steer the reader towards a particular tool»).
+  Señala pip como instalador estándar y venv como herramienta estándar de
+  entornos virtuales, nombra pip-tools y Pipenv para generar lockfiles y no
+  menciona uv.
+- **PyPA, [Managing Application Dependencies][pypa-tutorial]:** usa Pipenv y
+  enumera como alternativas, en orden alfabético y sin recomendar ninguna,
+  Hatch, micropipenv, PDM, pip-tools, Poetry y uv.
+- **Niels Cautaerts, [guía de gestión de dependencias][cautaerts]**, publicada
+  en noviembre de 2024 y [discutida en r/Python][reddit]: para proyectos que
+  solo dependen de paquetes de Python, como este, dice «For 95% of these types
+  of projects I would recommend uv as an all in one tool». De PDM dice que es
+  «Mostly the same as Poetry». Es anterior a `pip lock` y a la PEP 751, así
+  que su afirmación de que pip no genera lockfiles ya no es exacta.
+
+Es la única recomendación explícita encontrada para un caso como este. La guía
+de la PyPA no recomienda ninguna herramienta.
+
+[pypa-tutorial]: https://packaging.python.org/en/latest/tutorials/managing-dependencies/
+[cautaerts]: https://nielscautaerts.xyz/python-dependency-management-is-a-dumpster-fire.html
+[reddit]: https://www.reddit.com/r/Python/comments/1gphzn2/a_completeish_guide_to_dependency_management_in/
