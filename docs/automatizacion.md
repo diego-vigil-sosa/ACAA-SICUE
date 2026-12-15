@@ -237,9 +237,9 @@ Mediana en segundos de instalar cada gestor de tareas en un contenedor
 
 | | s |
 | --- | --- |
-| make (`apt-get`) | 3,84 |
-| Poe the Poet (con pip) | 1,55 |
-| Poe the Poet (con uv) | 0,56 |
+| make (`apt-get`) | 3,44 |
+| Poe the Poet (`pip install`) | 1,58 |
+| Poe the Poet (`uv tool install`) | 0,61 |
 
 ![Instalar el gestor de tareas en un contenedor](img/o3-contenedor-tareas.png)
 
