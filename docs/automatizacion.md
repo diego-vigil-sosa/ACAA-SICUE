@@ -143,3 +143,16 @@ Mediana en milisegundos de la misma tarea, `python -m compileall -q acaa_sicue`.
 | PDM | 262 |
 
 ![Coste de cada gestor de tareas](img/o3-tarefas.png)
+
+### Mantenimiento: versiones
+
+| | Versiones en 12 meses | Días desde la última |
+| --- | --- | --- |
+| pip | 10 | 5 |
+| uv | 101 | 3 |
+| Poetry | 13 | 6 |
+| PDM | 20 | 15 |
+| Hatch | 8 | 48 |
+| Poe the Poet | 13 | 61 |
+
+![Versiones publicadas en PyPI](img/o3-manutencao.png)
