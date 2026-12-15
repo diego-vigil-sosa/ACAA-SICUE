@@ -156,3 +156,20 @@ Mediana en milisegundos de la misma tarea, `python -m compileall -q acaa_sicue`.
 | Poe the Poet | 13 | 61 |
 
 ![Versiones publicadas en PyPI](img/o3-manutencao.png)
+
+### Mantenimiento: personas
+
+Personas con commits desde el 15/12/2025, sin contar bots. Es un mínimo, porque
+no se cuentan los commits hechos con un correo que no está asociado a ninguna
+cuenta de GitHub.
+
+| | Personas |
+| --- | --- |
+| pip | 58 |
+| uv | 166 |
+| Poetry | 89 |
+| PDM | 82 |
+| Hatch | 36 |
+| Poe the Poet | 9 |
+
+![Personas con commits en los últimos 12 meses](img/o3-contribuidores.png)
