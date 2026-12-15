@@ -226,3 +226,16 @@ una función experimental.
 | Poetry | 17,20 | 1,40 | 0,31 | 18,93 |
 
 ![Instalación desde cero en un contenedor](img/o3-contenedor.png)
+
+### Instalar el gestor de tareas en un contenedor
+
+Mediana en segundos de instalar cada gestor de tareas en un contenedor
+`python:3.14-slim` limpio, que no trae make.
+
+| | s |
+| --- | --- |
+| make (`apt-get`) | 3,84 |
+| Poe the Poet (con pip) | 1,55 |
+| Poe the Poet (con uv) | 0,56 |
+
+![Instalar el gestor de tareas en un contenedor](img/o3-contenedor-tareas.png)
