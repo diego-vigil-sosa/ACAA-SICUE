@@ -210,3 +210,19 @@ este no se limita a la plataforma en la que se generó.
 - **Hatch** necesitó la configuración adicional descrita en «Cómo se ha medido».
 
 ![Poetry con la configuración por defecto](img/o3-keyring.png)
+
+### Instalación desde cero en un contenedor
+
+Mediana en segundos en un contenedor `python:3.14-slim` limpio: instalar la
+herramienta, instalar las dependencias desde el lockfile y ejecutar `check`.
+pip ya viene en la imagen. Al instalar desde `pylock.toml`, pip avisa de que es
+una función experimental.
+
+| | Herramienta | Dependencias | `check` | Total |
+| --- | --- | --- | --- | --- |
+| pip + venv | 0 | 2,19 | 0,03 | 2,23 |
+| uv | 5,30 | 0,56 | 0,08 | 5,92 |
+| PDM | 8,63 | 1,65 | 0,30 | 10,49 |
+| Poetry | 17,20 | 1,40 | 0,31 | 18,93 |
+
+![Instalación desde cero en un contenedor](img/o3-contenedor.png)
