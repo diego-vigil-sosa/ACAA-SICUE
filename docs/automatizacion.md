@@ -1,0 +1,95 @@
+# Automatización: gestor de dependencias y gestor de tareas
+
+Este documento compara gestores de dependencias y gestores de tareas para
+ACAA-SICUE con criterios objetivos medidos sobre el propio proyecto, y justifica
+la elección.
+
+## Punto de partida
+
+La lógica de negocio se implementa con código propio, sin bibliotecas externas,
+por lo que el proyecto no tiene dependencias de ejecución. La única dependencia
+es de desarrollo: **pytest**, para los tests. Con tan pocas dependencias, lo
+que tarda cada herramienta en instalarlas en el equipo de desarrollo pesa poco.
+Pesan más:
+
+- que siga los estándares y las buenas prácticas de Python;
+- que no aumente la deuda técnica: que esté mantenida, sea estable y no dependa
+  de funciones experimentales;
+- lo que cuesta instalarla y usarla desde cero en un contenedor y en la
+  integración continua (objetivos 5 y 6).
+
+## Criterios
+
+Se han usado criterios que se pueden medir o comprobar:
+
+- **Estándares:** si lee la tabla `[project]` (PEP 621) y los grupos de
+  dependencias (PEP 735), si el lockfile incluye hashes y sirve para varias
+  plataformas, y si puede exportar al formato estándar `pylock.toml` (PEP 751).
+- **Buenas prácticas:** recomendaciones explícitas de una herramienta para
+  proyectos como este, con enlace a la fuente.
+- **Mantenimiento:** versiones publicadas en PyPI en los últimos 12 meses, días
+  desde la última y personas que han hecho commits en los últimos 12 meses (sin
+  contar bots).
+- **Fiabilidad con la configuración por defecto:** si genera e instala el
+  lockfile sin configuración adicional en el equipo de desarrollo.
+- **Instalación desde cero:** tiempo de instalar la herramienta y las
+  dependencias y de ejecutar `check` en un contenedor limpio.
+- **Peso:** paquetes que instala la propia herramienta y espacio extra respecto
+  a un entorno virtual vacío. Cada paquete es una dependencia más que mantener.
+- **Rendimiento en el equipo de desarrollo:** tiempo de resolver las
+  dependencias (lock) y de instalarlas desde el lockfile con la caché vacía y
+  con la caché llena.
+- **Coste del gestor de tareas:** tiempo que añade a cada tarea y tiempo de
+  instalarlo en un contenedor limpio.
+
+## Candidatos
+
+- **Gestores de dependencias:** pip + venv (referencia sin gestor dedicado),
+  uv, PDM, Poetry y Hatch.
+- **Gestores de tareas:** make, Poe the Poet y las tareas integradas de PDM y
+  Hatch.
+
+La guía de la PyPA nombra también pip-tools y Pipenv como herramientas para
+generar lockfiles ([Tool recommendations][pypa-tools]). Se han descartado sin
+medirlas por el criterio de estándares:
+
+- **pip-tools** genera un lockfile distinto para cada sistema operativo y
+  versión de Python ([README][pip-tools]).
+- **Pipenv** declara las dependencias en su propio formato, `Pipfile`, en lugar
+  de la tabla `[project]` de `pyproject.toml` ([documentación][pipfile]).
+
+[pypa-tools]: https://packaging.python.org/en/latest/guides/tool-recommendations/
+[pip-tools]: https://github.com/pypa/pip-tools
+[pipfile]: https://pipenv.pypa.io/en/latest/pipfile.html
+
+## Cómo se ha medido
+
+- **Equipo:** Slimbook Excalibur con SlimbookOS (AMD Ryzen AI 9 365, Linux
+  7.0.0), Python 3.14.4.
+- **Fecha:** 15/12/2026.
+- **Versiones:** pip 26.3.1, uv 0.13.15, PDM 2.29.8, Poetry 2.5.3, Hatch 1.18.2
+  y Poe the Poet 0.49.0, cada una instalada en su propio entorno virtual en el
+  espacio del usuario.
+- **Proyecto de prueba:** el mismo `pyproject.toml` para todas, con el paquete
+  `acaa_sicue/` y pytest en el grupo `dev`.
+- **Repeticiones:** el lock y la instalación se han repetido 5 veces, y la
+  tarea `check` 10 veces. Se da la mediana.
+- **Mantenimiento:** datos de la API JSON de PyPI y de la API de GitHub
+  (commits desde el 15/12/2025).
+- **Contenedor:** imagen `python:3.14-slim` (Python 3.14.11), 5 repeticiones,
+  cada una en un contenedor nuevo y sin caché. Cada herramienta se instala con
+  pip, porque la imagen no trae `curl` para los instaladores oficiales, y las
+  dependencias se instalan desde el lockfile, sin el propio proyecto. Para pip
+  se usa la variante más rápida: un venv sin pip propio
+  (`python -m venv --without-pip`) en el que instala el pip de la imagen.
+
+Dos herramientas se han medido con una configuración distinta de la que traen
+por defecto:
+
+- **Hatch**, con `locked = true` e `installer = "uv"`. Sin ellas no genera un
+  lockfile o no lo puede aplicar, y sin lockfile no se puede comparar con las
+  demás.
+- **Poetry**, con el keyring desactivado
+  (`PYTHON_KEYRING_BACKEND=keyring.backends.null.Keyring`), para que los
+  tiempos no incluyan las consultas al keyring del sistema. Que funciona con la
+  configuración por defecto se comprueba en «Fiabilidad».
