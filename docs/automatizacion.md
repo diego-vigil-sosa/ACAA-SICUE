@@ -350,3 +350,15 @@ cuesta instalarla en el contenedor.
   Habrá que tenerlo en cuenta al elegir la imagen base en el objetivo 5.
 
 [uv-versioning]: https://docs.astral.sh/uv/reference/policies/versioning/
+
+## Tareas
+
+- `make install`: instala las dependencias tal como están fijadas en `uv.lock`
+  (`uv sync --locked`). Falla si `uv.lock` no está al día con `pyproject.toml`.
+- `make test`: ejecuta los tests con pytest (`uv run --locked pytest`).
+- `make check`: comprueba solo la sintaxis de `acaa_sicue/`
+  (`uv run --no-sync python -m compileall -q acaa_sicue`). Usa `uv run` para
+  comprobarla con la versión de Python que exige el proyecto, porque la
+  sintaxis válida depende de esa versión. Si no existe, crea un `.venv` vacío,
+  pero no instala ninguna dependencia. Usar uv añade 4 ms a la tarea (39 ms
+  frente a 35 ms).
