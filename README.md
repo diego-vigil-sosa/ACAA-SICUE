@@ -160,12 +160,46 @@ orden:
 
 ## Automatización
 
-Las tareas del proyecto se ejecutan con `make` desde la raíz del repositorio.
-Para comprobar la sintaxis de los fuentes de `acaa_sicue/`:
+Las dependencias se gestionan con [uv][uv] y las tareas, con `make`. La
+justificación de ambas elecciones está en
+[docs/automatizacion.md](docs/automatizacion.md).
+
+### Requisitos
+
+- `make`.
+- uv 0.13.15 o una versión 0.13 posterior. `pyproject.toml` exige esa versión
+  (`required-version`), y uv se niega a ejecutarse con otra. Para instalarlo:
+
+  ```sh
+  curl -LsSf https://astral.sh/uv/0.13.15/install.sh | sh
+  ```
+
+  Si ya está instalado con otra versión, `uv self update 0.13.15` la cambia.
+
+No hace falta instalar Python a mano: si el sistema no tiene Python 3.14 o
+posterior, uv lo descarga.
+
+### Tareas
+
+Se ejecutan desde la raíz del repositorio:
+
+- `make install`: crea el entorno virtual `.venv` e instala las dependencias
+  fijadas en `uv.lock`.
+- `make test`: ejecuta los tests con pytest. Hasta que se añadan los tests,
+  termina con el código 5.
+- `make check`: comprueba la sintaxis de los fuentes, sin instalar
+  dependencias.
+
+La orden check comprueba la sintaxis del paquete `acaa_sicue/`:
 
 ```sh
 make check
 ```
+
+Ese paquete contiene la entidad `PlanDeEstudios`, con las asignaturas
+(`Asignatura`) que lo forman y su tipo (`TipoAsignatura`). El plan de estudios
+es la fuente de verdad de las asignaturas de origen y de destino. A partir de
+él, el servicio web analizará el acuerdo académico que propone el estudiante.
 
 ## Documentación adicional
 
@@ -183,3 +217,4 @@ make check
 [user-stories]: docs/user-stories.md
 [issues-hu]: https://github.com/diego-vigil-sosa/ACAA-SICUE/issues?q=label%3Auser-stories
 [milestones-gh]: https://github.com/diego-vigil-sosa/ACAA-SICUE/milestones
+[uv]: https://docs.astral.sh/uv/
