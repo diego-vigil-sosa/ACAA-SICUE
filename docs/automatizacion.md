@@ -127,3 +127,19 @@ instalar desde el lockfile en un `.venv` nuevo, con la caché vacía o llena.
 | PDM | 0,88 | 2,43 | 1,21 |
 
 ![Tiempos de lock e instalación](img/o3-tempos.png)
+
+### Coste del gestor de tareas
+
+Mediana en milisegundos de la misma tarea, `python -m compileall -q acaa_sicue`.
+
+| | ms |
+| --- | --- |
+| Sin gestor | 27 |
+| make | 35 |
+| make + `uv run --no-sync` | 39 |
+| Poe the Poet | 96 |
+| `uv run` + Poe the Poet | 107 |
+| Hatch | 133 |
+| PDM | 262 |
+
+![Coste de cada gestor de tareas](img/o3-tarefas.png)
