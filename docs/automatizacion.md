@@ -112,3 +112,18 @@ virtual vacío. pip ya viene con Python: su fila solo mide la actualización a l
 | Poe the Poet | 2 | 5 |
 
 ![Peso de cada herramienta](img/o3-peso.png)
+
+### Rendimiento
+
+Mediana en segundos. «Lock» es resolver con la caché vacía; «instalar» es
+instalar desde el lockfile en un `.venv` nuevo, con la caché vacía o llena.
+
+| | Lock | Instalar (vacía) | Instalar (llena) |
+| --- | --- | --- | --- |
+| pip + venv | 0,73 | 3,24 | 1,79 |
+| uv | 0,30 | 0,71 | 0,01 |
+| Hatch | 0,43 | 1,78 | 0,64 |
+| Poetry | 0,88 | 1,21 | 0,70 |
+| PDM | 0,88 | 2,43 | 1,21 |
+
+![Tiempos de lock e instalación](img/o3-tempos.png)
