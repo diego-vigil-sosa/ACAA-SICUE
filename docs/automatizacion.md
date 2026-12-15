@@ -307,18 +307,15 @@ que pesan más (ver «Punto de partida»):
 - **Estándares:** junto con PDM, es el único que cumple todos: usa PEP 621 y
   PEP 735, su lockfile incluye hashes y sirve para varias plataformas, y
   exporta a `pylock.toml`.
-- **Buenas prácticas:** es la herramienta que recomienda la única fuente que
-  hace una recomendación explícita para proyectos como este.
 - **Mantenimiento:** 101 versiones en el último año y 166 personas con
   commits, el máximo entre los candidatos.
 - **Instalación desde cero:** segundo, con 5,92 s, por detrás de pip + venv
-  (2,23 s) y por delante de PDM (10,49 s) y Poetry (18,93 s). Casi todo ese
-  tiempo es instalar el propio uv (5,30 s); las dependencias las instala en
-  0,56 s, frente a 2,19 s de pip.
+  (2,23 s). Casi todo ese tiempo es instalar el propio uv (5,30 s); las
+  dependencias las instala en 0,56 s.
 - **Fiabilidad:** funcionó con la configuración por defecto.
 
 En el equipo de desarrollo, además, es el más rápido en todas las operaciones
-medidas, aunque con las dependencias actuales la diferencia es de segundos.
+medidas.
 
 ### Por qué no los demás gestores de dependencias
 
@@ -336,29 +333,21 @@ medidas, aunque con las dependencias actuales la diferencia es de segundos.
   además el gestor con menos mantenimiento: 8 versiones y 36 personas con
   commits en el último año.
 
-### Gestor de tareas: make
+### Gestor de tareas: Poe the Poet
 
-- **Estable:** existe desde hace décadas y está definido en el estándar
-  [POSIX][posix-make], así que no hay riesgo de que cambie su comportamiento ni
-  de que deje de mantenerse.
-- **No añade dependencias de Python:** no va en el lockfile y ya estaba
-  instalado en el equipo de desarrollo.
-- **Es el que menos tiempo añade a cada tarea:** 8 ms sobre la orden sin gestor
-  (35 ms frente a 27 ms), frente a los 69–235 ms de Poe the Poet, Hatch y PDM.
-- Las tareas del proyecto son órdenes cortas (`uv sync`, `uv run pytest` y
-  `compileall`), así que no aprovecharían nada más avanzado.
-
-Su inconveniente es que la imagen `python:3.14-slim` no lo trae, e instalarlo
-cuesta 3,84 s (ver «Riesgos»).
-
-[posix-make]: https://pubs.opengroup.org/onlinepubs/9799919799/utilities/make.html
+- **Pocos paquetes:** solo instala 2.
+- **Ligero:** solo ocupa 5 MB.
+- **Rápido:** ejecuta la tarea `check` en 105 ms, menos que Hatch (130 ms) y
+  PDM (276 ms).
+- **Muy rápido de instalar en un contenedor:** 0,61 s con
+  `uv tool install`.
 
 ### Por qué no los demás gestores de tareas
 
-- **Poe the Poet:** es el más barato de instalar en un contenedor (0,56 s con
-  uv) y quedaría fijado en el lockfile. Pero está en la versión 0.x, solo 9
-  personas han hecho commits en el último año y su última versión es de hace
-  61 días: es el candidato con más riesgo de deuda técnica.
+- **make:** no tiene sentido en un proyecto de Python. No forma parte de su
+  ecosistema y, con uv, no hace falta: `uv run` ya ejecuta las herramientas
+  dentro del entorno del proyecto sin activarlo a mano, y las tareas sencillas
+  caben en `pyproject.toml` con un gestor de tareas de Python como el escogido.
 - **Tareas de PDM y Hatch:** obligarían a usar PDM o Hatch como gestor de
   dependencias, y ambos se han descartado.
 
@@ -366,11 +355,11 @@ cuesta 3,84 s (ver «Riesgos»).
 
 Una sola herramienta para dependencias y tareas evitaría una dependencia más.
 Pero uv no tiene gestor de tareas, y los candidatos que hacen las dos cosas,
-PDM y Hatch, se han descartado como gestores de dependencias. make no añade
-ningún paquete de Python al proyecto, así que la segunda herramienta solo
-cuesta instalarla en el contenedor.
+PDM y Hatch, se han descartado como gestores de dependencias. Poe the Poet
+solo añade 2 paquetes (5 MB) y se instala como herramienta del usuario, no
+como dependencia del proyecto.
 
-## Riesgos y cómo se mitigan
+## Riesgos
 
 - **uv puede romper la compatibilidad entre versiones menores:** su
   [política de versiones][uv-versioning] dice que «the minor version number is
@@ -379,19 +368,24 @@ cuesta instalarla en el contenedor.
   habrá que revisarla al actualizar uv.
 - **Instalar uv es la mayor parte del tiempo desde cero (5,30 s).** En el
   objetivo 5 habrá que buscar la forma más rápida de tenerlo en el contenedor.
-- **make no viene en las imágenes `python:*-slim`** e instalarlo cuesta 3,84 s.
-  Habrá que tenerlo en cuenta al elegir la imagen base en el objetivo 5.
+- **Pocas personas mantienen Poe the Poet:** 9 personas con commits en el
+  último año.
+- **Poe the Poet sigue en la versión 0.x** (0.49.0).
+- **La versión de Poe the Poet no queda en `uv.lock`:** se instala como
+  herramienta del usuario, así que solo queda fijada en el README
+  (`poethepoet==0.49.0`).
 
 [uv-versioning]: https://docs.astral.sh/uv/reference/policies/versioning/
 
 ## Tareas
 
-- `make install`: instala las dependencias tal como están fijadas en `uv.lock`
+Las tareas están en la tabla `[tool.poe.tasks]` de `pyproject.toml`:
+
+- `poe install`: instala las dependencias tal como están fijadas en `uv.lock`
   (`uv sync --locked`). Falla si `uv.lock` no está al día con `pyproject.toml`.
-- `make test`: ejecuta los tests con pytest (`uv run --locked pytest`).
-- `make check`: comprueba solo la sintaxis de `acaa_sicue/`
+- `poe test`: ejecuta los tests con pytest (`uv run --locked pytest`).
+- `poe check`: comprueba solo la sintaxis de `acaa_sicue/`
   (`uv run --no-sync python -m compileall -q acaa_sicue`). Usa `uv run` para
   comprobarla con la versión de Python que exige el proyecto, porque la
   sintaxis válida depende de esa versión. Si no existe, crea un `.venv` vacío,
-  pero no instala ninguna dependencia. Usar uv añade 4 ms a la tarea (39 ms
-  frente a 35 ms).
+  pero no instala ninguna dependencia.

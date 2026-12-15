@@ -160,13 +160,12 @@ orden:
 
 ## Automatización
 
-Las dependencias se gestionan con [uv][uv] y las tareas, con `make`. La
-justificación de ambas elecciones está en
+Las dependencias se gestionan con [uv][uv] y las tareas, con
+[Poe the Poet][poe]. La justificación de ambas elecciones está en
 [docs/automatizacion.md](docs/automatizacion.md).
 
 ### Requisitos
 
-- `make`.
 - uv 0.13.15 o una versión 0.13 posterior. `pyproject.toml` exige esa versión
   (`required-version`), y uv se niega a ejecutarse con otra. Para instalarlo:
 
@@ -175,6 +174,15 @@ justificación de ambas elecciones está en
   ```
 
   Si ya está instalado con otra versión, `uv self update 0.13.15` la cambia.
+- Poe the Poet 0.49.0, instalado con uv en el espacio del usuario:
+
+  ```sh
+  uv tool install poethepoet==0.49.0
+  ```
+
+  Si después la orden `poe` no se encuentra, `uv tool update-shell` añade al
+  `PATH` el directorio donde uv instala las herramientas. Hay que abrir una
+  terminal nueva para que el cambio surta efecto.
 
 No hace falta instalar Python a mano: si el sistema no tiene Python 3.14 o
 posterior, uv lo descarga.
@@ -183,17 +191,17 @@ posterior, uv lo descarga.
 
 Se ejecutan desde la raíz del repositorio:
 
-- `make install`: crea el entorno virtual `.venv` e instala las dependencias
+- `poe install`: crea el entorno virtual `.venv` e instala las dependencias
   fijadas en `uv.lock`.
-- `make test`: ejecuta los tests con pytest. Hasta que se añadan los tests,
+- `poe test`: ejecuta los tests con pytest. Hasta que se añadan los tests,
   termina con el código 5.
-- `make check`: comprueba la sintaxis de los fuentes, sin instalar
+- `poe check`: comprueba la sintaxis de los fuentes, sin instalar
   dependencias.
 
 La orden check comprueba la sintaxis del paquete `acaa_sicue/`:
 
 ```sh
-make check
+poe check
 ```
 
 Ese paquete contiene la entidad `PlanDeEstudios`, con las asignaturas
@@ -218,3 +226,4 @@ es la fuente de verdad de las asignaturas de origen y de destino. A partir de
 [issues-hu]: https://github.com/diego-vigil-sosa/ACAA-SICUE/issues?q=label%3Auser-stories
 [milestones-gh]: https://github.com/diego-vigil-sosa/ACAA-SICUE/milestones
 [uv]: https://docs.astral.sh/uv/
+[poe]: https://poethepoet.natn.io/
