@@ -189,3 +189,14 @@ este no se limita a la plataforma en la que se generó.
   en la que se generan.
 
 ![Hashes y plataformas de cada lockfile](img/o3-lockfiles.png)
+
+### Estándares: `pylock.toml`
+
+- **uv y PDM** exportan su lockfile a `pylock.toml`.
+- **pip y Hatch** escriben `pylock.toml` directamente. En pip lo hace
+  [`pip lock`][pip-lock], que está marcado como experimental.
+- **Poetry** no tiene la orden `export` de serie.
+
+![Exportación a pylock.toml](img/o3-pylock.png)
+
+[pip-lock]: https://pip.pypa.io/en/stable/cli/pip_lock/
