@@ -259,10 +259,40 @@ Mediana en segundos de instalar cada gestor de tareas en un contenedor
   of projects I would recommend uv as an all in one tool». De PDM dice que es
   «Mostly the same as Poetry». Es anterior a `pip lock` y a la PEP 751, así
   que su afirmación de que pip no genera lockfiles ya no es exacta.
+- **Python Resources, [Python Package Managers Compared][pyresources]**,
+  publicada en julio de 2026 y actualizada en noviembre de 2026: «The best
+  Python package manager for a new project in 2026 is uv», porque es «fast,
+  actively developed, and the tool most current tutorials point to by
+  default». Recuerda que uv todavía no ha llegado a la versión 1.0. No trata
+  los gestores de tareas.
+- **Adam Hill, [Python package manager comparison][hill]**, de noviembre de
+  2023: compara Poetry, Hatch, PDM y Rye, y no menciona uv porque es anterior.
+  En un comentario de agosto de 2025, el autor dice «I have switched all of my
+  new Python projects to `uv`». En el artículo cuenta que usa Poe the Poet
+  (`poethepoet`) para definir las tareas de sus proyectos.
+- **Tim Hopper, [Python Developer Tooling Handbook][pydevtools-poe]**,
+  actualizado en septiembre de 2026 y comprobado con uv 0.13: explica cómo usar
+  Poe the Poet como gestor de tareas en proyectos con uv, al que describe como
+  «a flexible task runner that works seamlessly with uv projects». Propone
+  instalarlo como herramienta global (`uv tool install poethepoet`) o como
+  dependencia de desarrollo, en cuyo caso hay que lanzarlo con `uv run poe`. No
+  lo compara con otros gestores de tareas.
 
-Es la única recomendación explícita encontrada para un caso como este. La guía
-de la PyPA no recomienda ninguna herramienta.
+Las guías de Niels Cautaerts y de Python Resources son las recomendaciones
+explícitas de un gestor de dependencias encontradas para un caso como este, y
+las dos recomiendan uv. La guía de la PyPA no recomienda ninguna herramienta.
 
+He encontrado varias personas en Reddit y GitHub que recomiendan el uso de uv
+para proyectos Python (por ejemplo, en
+[este hilo de r/learnpython][learnpython]), y también mucha gente recomienda el
+uso de Poe the Poet para acompañar a uv como el gestor de tareas que le hace
+falta. No son artículos ni tutoriales muy fundamentados, pero que quede aquí
+la nota.
+
+[pydevtools-poe]: https://pydevtools.com/handbook/how-to/how-to-use-poe-the-poet-as-a-task-runner-with-uv/
+[pyresources]: https://pythonresources.com/guides/python-package-managers-compared/
+[hill]: https://dev.to/adamghill/python-package-manager-comparison-1g98
+[learnpython]: https://www.reddit.com/r/learnpython/comments/1j1d89l/which_dependency_manager_to_use/
 [pypa-tutorial]: https://packaging.python.org/en/latest/tutorials/managing-dependencies/
 [cautaerts]: https://nielscautaerts.xyz/python-dependency-management-is-a-dumpster-fire.html
 [reddit]: https://www.reddit.com/r/Python/comments/1gphzn2/a_completeish_guide_to_dependency_management_in/
