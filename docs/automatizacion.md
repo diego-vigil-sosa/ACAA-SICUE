@@ -263,3 +263,90 @@ de la PyPA no recomienda ninguna herramienta.
 [pypa-tutorial]: https://packaging.python.org/en/latest/tutorials/managing-dependencies/
 [cautaerts]: https://nielscautaerts.xyz/python-dependency-management-is-a-dumpster-fire.html
 [reddit]: https://www.reddit.com/r/Python/comments/1gphzn2/a_completeish_guide_to_dependency_management_in/
+
+## Decisión
+
+### Gestor de dependencias: uv
+
+uv es el único candidato que queda primero o segundo en todos los criterios
+que pesan más (ver «Punto de partida»):
+
+- **Estándares:** junto con PDM, es el único que cumple todos: usa PEP 621 y
+  PEP 735, su lockfile incluye hashes y sirve para varias plataformas, y
+  exporta a `pylock.toml`.
+- **Buenas prácticas:** es la herramienta que recomienda la única fuente que
+  hace una recomendación explícita para proyectos como este.
+- **Mantenimiento:** 101 versiones en el último año y 166 personas con
+  commits, el máximo entre los candidatos.
+- **Instalación desde cero:** segundo, con 5,92 s, por detrás de pip + venv
+  (2,23 s) y por delante de PDM (10,49 s) y Poetry (18,93 s). Casi todo ese
+  tiempo es instalar el propio uv (5,30 s); las dependencias las instala en
+  0,56 s, frente a 2,19 s de pip.
+- **Fiabilidad:** funcionó con la configuración por defecto.
+
+En el equipo de desarrollo, además, es el más rápido en todas las operaciones
+medidas, aunque con las dependencias actuales la diferencia es de segundos.
+
+### Por qué no los demás gestores de dependencias
+
+- **pip + venv:** es el más rápido desde cero (2,23 s) y el más ligero, porque
+  viene con Python. Pero su lockfile depende de una función experimental, como
+  avisa el propio pip, y solo sirve para la plataforma en la que se genera. Es
+  deuda técnica justo en la pieza que garantiza que todos instalan lo mismo.
+- **PDM:** cumple los estándares y está en una versión estable, pero tarda
+  10,49 s desde cero, casi el doble que uv, e instala 37 paquetes. Ninguna de
+  las fuentes consultadas lo recomienda.
+- **Poetry:** es el más lento desde cero (18,93 s), el que más paquetes
+  instala (46) y no puede exportar a `pylock.toml`.
+- **Hatch:** necesita configuración adicional para el lockfile, este solo
+  sirve para una plataforma, depende igualmente de uv e instala 43 paquetes. Es
+  además el gestor con menos mantenimiento: 8 versiones y 36 personas con
+  commits en el último año.
+
+### Gestor de tareas: make
+
+- **Estable:** existe desde hace décadas y está definido en el estándar
+  [POSIX][posix-make], así que no hay riesgo de que cambie su comportamiento ni
+  de que deje de mantenerse.
+- **No añade dependencias de Python:** no va en el lockfile y ya estaba
+  instalado en el equipo de desarrollo.
+- **Es el que menos tiempo añade a cada tarea:** 8 ms sobre la orden sin gestor
+  (35 ms frente a 27 ms), frente a los 69–235 ms de Poe the Poet, Hatch y PDM.
+- Las tareas del proyecto son órdenes cortas (`uv sync`, `uv run pytest` y
+  `compileall`), así que no aprovecharían nada más avanzado.
+
+Su inconveniente es que la imagen `python:3.14-slim` no lo trae, e instalarlo
+cuesta 3,84 s (ver «Riesgos»).
+
+[posix-make]: https://pubs.opengroup.org/onlinepubs/9799919799/utilities/make.html
+
+### Por qué no los demás gestores de tareas
+
+- **Poe the Poet:** es el más barato de instalar en un contenedor (0,56 s con
+  uv) y quedaría fijado en el lockfile. Pero está en la versión 0.x, solo 9
+  personas han hecho commits en el último año y su última versión es de hace
+  61 días: es el candidato con más riesgo de deuda técnica.
+- **Tareas de PDM y Hatch:** obligarían a usar PDM o Hatch como gestor de
+  dependencias, y ambos se han descartado.
+
+### Por qué dos herramientas y no una
+
+Una sola herramienta para dependencias y tareas evitaría una dependencia más.
+Pero uv no tiene gestor de tareas, y los candidatos que hacen las dos cosas,
+PDM y Hatch, se han descartado como gestores de dependencias. make no añade
+ningún paquete de Python al proyecto, así que la segunda herramienta solo
+cuesta instalarla en el contenedor.
+
+## Riesgos y cómo se mitigan
+
+- **uv puede romper la compatibilidad entre versiones menores:** su
+  [política de versiones][uv-versioning] dice que «the minor version number is
+  bumped for breaking changes», y publica muchas versiones. Por eso
+  `pyproject.toml` fija la versión con `required-version = "~=0.13.15"`, y
+  habrá que revisarla al actualizar uv.
+- **Instalar uv es la mayor parte del tiempo desde cero (5,30 s).** En el
+  objetivo 5 habrá que buscar la forma más rápida de tenerlo en el contenedor.
+- **make no viene en las imágenes `python:*-slim`** e instalarlo cuesta 3,84 s.
+  Habrá que tenerlo en cuenta al elegir la imagen base en el objetivo 5.
+
+[uv-versioning]: https://docs.astral.sh/uv/reference/policies/versioning/
