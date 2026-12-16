@@ -8,6 +8,10 @@ class PlanSinAsignaturas(ValueError):
     pass
 
 
+class PeriodosDistintos(ValueError):
+    pass
+
+
 @dataclass(eq=False)
 class PlanDeEstudios:
     universidad: str
@@ -27,3 +31,8 @@ class PlanDeEstudios:
 
     def cumple_creditos_minimos(self) -> bool:
         return self.creditos() >= self.periodo().creditos_minimos()
+
+    def cumple_periodo_y_creditos(self, origen: "PlanDeEstudios") -> bool:
+        if self.periodo() != origen.periodo():
+            raise PeriodosDistintos("Los planes no son del mismo periodo")
+        return self.creditos() >= origen.creditos()

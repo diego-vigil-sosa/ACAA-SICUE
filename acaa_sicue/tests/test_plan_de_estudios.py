@@ -2,7 +2,7 @@ import pytest
 
 from acaa_sicue.asignatura import Asignatura
 from acaa_sicue.periodo import Periodo
-from acaa_sicue.plan_de_estudios import PlanDeEstudios, PlanSinAsignaturas
+from acaa_sicue.plan_de_estudios import PeriodosDistintos, PlanDeEstudios, PlanSinAsignaturas
 from acaa_sicue.tipo_asignatura import TipoAsignatura
 
 PRIMERO = Periodo.PRIMER_SEMESTRE
@@ -73,3 +73,41 @@ def test_anual_con_45_ects_cumple_el_minimo():
 def test_anual_con_42_ects_no_cumple_el_minimo():
     anual = plan(*[asignatura(PRIMERO, ects=6)] * 3, *[asignatura(SEGUNDO, ects=6)] * 4)
     assert not anual.cumple_creditos_minimos()
+
+
+def test_destino_con_mas_ects_en_el_mismo_semestre_cumple():
+    origen = plan(asignatura(PRIMERO, ects=6))
+    destino = plan(asignatura(PRIMERO, ects=7.5))
+    assert destino.cumple_periodo_y_creditos(origen)
+
+
+def test_destino_con_los_mismos_ects_en_el_mismo_semestre_cumple():
+    origen = plan(asignatura(PRIMERO, ects=6))
+    destino = plan(asignatura(PRIMERO, ects=6))
+    assert destino.cumple_periodo_y_creditos(origen)
+
+
+def test_destino_con_menos_ects_en_el_mismo_semestre_no_cumple():
+    origen = plan(asignatura(PRIMERO, ects=6))
+    destino = plan(asignatura(PRIMERO, ects=4.5))
+    assert not destino.cumple_periodo_y_creditos(origen)
+
+
+def test_destino_anual_con_mas_ects_que_origen_anual_cumple():
+    origen = plan(asignatura(PRIMERO, ects=6), asignatura(SEGUNDO, ects=6))
+    destino = plan(asignatura(ANUAL, ects=12), asignatura(PRIMERO, ects=3))
+    assert destino.cumple_periodo_y_creditos(origen)
+
+
+def test_origen_anual_y_destino_semestral_no_se_comparan():
+    origen = plan(asignatura(ANUAL))
+    destino = plan(asignatura(PRIMERO))
+    with pytest.raises(PeriodosDistintos):
+        destino.cumple_periodo_y_creditos(origen)
+
+
+def test_primer_y_segundo_semestre_no_se_comparan():
+    origen = plan(asignatura(PRIMERO))
+    destino = plan(asignatura(SEGUNDO))
+    with pytest.raises(PeriodosDistintos):
+        destino.cumple_periodo_y_creditos(origen)
