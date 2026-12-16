@@ -226,6 +226,31 @@ verificación):
 Para el Objetivo 5 se añadirá `-p no:cacheprovider` a la configuración de
 pytest. Con esta opción, la verificación de R2 se ejecutó sin avisos.
 
+## Principios F.I.R.S.T.
+
+Los tests de `acaa_sicue/tests/` siguen los principios F.I.R.S.T. de esta
+forma:
+
+- **Fast.** Los 19 tests se ejecutan en unos 0,02 s. No usan ficheros, red ni
+  bases de datos: solo crean objetos del modelo en memoria.
+- **Independent.** Cada test crea sus propios planes con las funciones
+  auxiliares `asignatura()` y `plan()`, y no depende del resultado ni del orden
+  de otros tests. Lo que comparten, los periodos y las asignaturas, es
+  inmutable.
+- **Repeatable.** No hay valores aleatorios, fechas ni dependencias del
+  entorno, así que dan el mismo resultado en cualquier máquina. También pasan
+  en una copia del proyecto de solo lectura.
+- **Self-validating.** Cada test termina en un `assert` o en `pytest.raises`:
+  pytest decide si pasa o falla, sin revisar la salida a mano.
+- **Timely.** Los tests de cada issue se escribieron junto con su código y
+  entraron en el mismo commit (#16, #17 y #18). No se escribieron antes del
+  código, así que no es TDD estricto.
+
+Para comprobar que los tests detectan errores, se introdujeron dos a propósito:
+`>` en lugar de `>=` en los créditos mínimos, e intercambiar destino y origen
+en la comparación de créditos. En los dos casos fallaron los tests de límite y
+de dirección.
+
 [dev-tools]: https://docs.python.org/3.14/library/development.html
 [unit]: https://pypi.org/search/?c=Topic+%3A%3A+Software+Development+%3A%3A+Testing+%3A%3A+Unit
 [pypi-assert]: https://pypi.org/search/?q=assert&c=Topic+%3A%3A+Software+Development+%3A%3A+Testing
