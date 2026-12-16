@@ -119,6 +119,20 @@ conflicto de horarios obliga a repetir la búsqueda.
 
 ## Lógica de negocio
 
+Un plan de estudios contiene las asignaturas que indica el estudiante: en
+destino, las que escoge cursar; en origen, las que quiere sustituir. Con ellas,
+el M1 comprueba:
+
+- el periodo que cubre cada plan: anual, o semestral del 1º o del 2º semestre;
+- si el plan de destino alcanza los créditos mínimos de la Convocatoria SICUE:
+  24 ECTS en un periodo semestral y 45 en uno anual;
+- si el plan de destino cumple los requisitos de periodo y créditos para
+  sustituir al de origen: los dos planes son del mismo periodo y el de destino
+  tiene al menos los mismos ECTS.
+
+El resto de la lógica, que compara el contenido de las asignaturas, queda para
+un milestone posterior:
+
 Para cada asignatura o grupo de asignaturas de origen se calcula qué parte de su
 temario está recogida en una o varias asignaturas de destino. Cada tema se
 representa con TF-IDF, que da poco peso al vocabulario común a todas las guías,
@@ -204,6 +218,7 @@ Qué ejecuta cada tarea y por qué está en
 ## Documentación adicional
 
 - [Configuración de git y GitHub](docs/configuration.md)
+- [Elección del test runner y de la biblioteca de aserciones](docs/tests.md)
 - [Fotografía de la tarjeta del juego de rol](docs/img/tarjeta.jpeg)
 
 [convocatoria]: https://www.crue.org/wp-content/uploads/2025/12/00.-Convocatoria_SICUE_2026-2027_vf-1.pdf
