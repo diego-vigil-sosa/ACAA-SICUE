@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from .periodo import Periodo
 from .tipo_asignatura import TipoAsignatura
 
 
@@ -9,6 +10,6 @@ class Asignatura:
     nombre: str
     ects: float
     tipo: TipoAsignatura
-    semestre: int
+    periodo: Periodo
     competencias: tuple[str, ...]
     temario: tuple[str, ...]
