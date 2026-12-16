@@ -193,6 +193,8 @@ Se ejecutan desde la raíz del repositorio:
 
 - `poe install`: crea el entorno virtual `.venv` con las dependencias fijadas
   en `uv.lock`. Falla si `uv.lock` no está al día con `pyproject.toml`.
+- `poe test`: ejecuta con pytest los tests de `acaa_sicue/tests/`. La elección
+  de pytest está justificada en [docs/tests.md](docs/tests.md).
 - `poe check`: comprueba la sintaxis del paquete `acaa_sicue/` con Python
   3.14, sin instalar dependencias. No necesita `poe install` antes.
 
