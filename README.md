@@ -155,7 +155,7 @@ orden:
 3. [Historias de usuario][user-stories] ([issues][issues-hu]): la HU1 recoge el
    problema de elaborar un acuerdo académico admisible, la etapa más costosa
    del recorrido.
-4. [Milestones][milestones] ([en GitHub][milestones-gh]): el M0 modeliza la
+4. [Milestones][milestones-gh]: el M0 modeliza la
    HU1, y el M1 añade sobre ese modelo la lógica de negocio y sus tests.
 
 ## Documentación adicional
@@ -173,5 +173,4 @@ orden:
 [personas]: docs/personas.md
 [user-stories]: docs/user-stories.md
 [issues-hu]: https://github.com/diego-vigil-sosa/ACAA-SICUE/issues?q=label%3Auser-stories
-[milestones]: docs/milestones.md
 [milestones-gh]: https://github.com/diego-vigil-sosa/ACAA-SICUE/milestones
