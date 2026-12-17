@@ -9,14 +9,13 @@ authors = [{ name = "Diego Vigil Sosa" }]
 requires-python = ">=3.14"
 dependencies = []
 
-[dependency-groups]
-dev = ["pytest"]
-
 [tool.uv]
 package = false
 required-version = "~=0.13.15"
 
+[tool.poe]
+executor = { type = "simple" }
+
 [tool.poe.tasks]
-install = { cmd = "uv sync --locked", executor = { type = "simple" } }
-test = { cmd = "pytest", executor = { type = "uv", locked = true } }
-check = { cmd = "python -m compileall -q acaa_sicue", executor = { type = "uv", no-sync = true } }
+install = "uv sync --locked"
+check = "uv run --no-sync python -m compileall -q acaa_sicue"

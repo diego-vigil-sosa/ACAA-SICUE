@@ -191,23 +191,13 @@ posterior, uv lo descarga.
 
 Se ejecutan desde la raíz del repositorio:
 
-- `poe install`: crea el entorno virtual `.venv` e instala las dependencias
-  fijadas en `uv.lock`.
-- `poe test`: ejecuta los tests con pytest. Hasta que se añadan los tests,
-  termina con el código 5.
-- `poe check`: comprueba la sintaxis de los fuentes, sin instalar
-  dependencias.
+- `poe install`: crea el entorno virtual `.venv` con las dependencias fijadas
+  en `uv.lock`. Falla si `uv.lock` no está al día con `pyproject.toml`.
+- `poe check`: comprueba la sintaxis del paquete `acaa_sicue/` con Python
+  3.14, sin instalar dependencias. No necesita `poe install` antes.
 
-La orden check comprueba la sintaxis del paquete `acaa_sicue/`:
-
-```sh
-poe check
-```
-
-Ese paquete contiene la entidad `PlanDeEstudios`, con las asignaturas
-(`Asignatura`) que lo forman y su tipo (`TipoAsignatura`). El plan de estudios
-es la fuente de verdad de las asignaturas de origen y de destino. A partir de
-él, el servicio web analizará el acuerdo académico que propone el estudiante.
+Qué ejecuta cada tarea y por qué está en
+[docs/automatizacion.md](docs/automatizacion.md#tareas).
 
 ## Documentación adicional
 
