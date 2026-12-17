@@ -13,8 +13,8 @@ que tarda cada herramienta en instalarlas en el equipo de desarrollo pesa poco.
 Pesan más:
 
 - que siga los estándares y las buenas prácticas de Python;
-- que no aumente la deuda técnica: que esté mantenida, sea estable y no dependa
-  de funciones experimentales;
+- que no aumente la deuda técnica: que sea estable y no dependa de funciones
+  experimentales;
 - lo que cuesta instalarla y usarla desde cero en un contenedor y en la
   integración continua (objetivos 5 y 6).
 
@@ -27,15 +27,8 @@ Se han usado criterios que se pueden medir o comprobar:
   plataformas, y si puede exportar al formato estándar `pylock.toml` (PEP 751).
 - **Buenas prácticas:** recomendaciones explícitas de una herramienta para
   proyectos como este, con enlace a la fuente.
-- **Mantenimiento:** versiones publicadas en PyPI en los últimos 12 meses, días
-  desde la última y personas que han hecho commits en los últimos 12 meses (sin
-  contar bots).
-- **Fiabilidad con la configuración por defecto:** si genera e instala el
-  lockfile sin configuración adicional en el equipo de desarrollo.
 - **Instalación desde cero:** tiempo de instalar la herramienta y las
   dependencias y de ejecutar `check` en un contenedor limpio.
-- **Peso:** paquetes que instala la propia herramienta y espacio extra respecto
-  a un entorno virtual vacío. Cada paquete es una dependencia más que mantener.
 - **Rendimiento en el equipo de desarrollo:** tiempo de resolver las
   dependencias (lock) y de instalarlas desde el lockfile con la caché vacía y
   con la caché llena.
@@ -70,8 +63,6 @@ medirlas por el criterio de estándares:
   espacio del usuario.
 - **Repeticiones:** el lock y la instalación se han repetido 5 veces, y la
   tarea `check` 10 veces. Se da la mediana.
-- **Mantenimiento:** datos de la API JSON de PyPI y de la API de GitHub
-  (commits desde el 15/12/2025).
 - **Contenedor:** imagen `python:3.14-slim` (Python 3.14.11), 5 repeticiones,
   cada una en un contenedor nuevo y sin caché. Cada herramienta se instala con
   pip, porque la imagen no trae `curl` para los instaladores oficiales, y las
@@ -84,23 +75,6 @@ Hatch se ha medido con una configuración distinta de la que trae por defecto,
 puede aplicar, y sin lockfile no se puede comparar con las demás.
 
 ## Resultados
-
-### Peso
-
-Paquetes que instala la propia herramienta y MB extra respecto a un entorno
-virtual vacío. pip ya viene con Python: su fila solo mide la actualización a la
-última versión.
-
-| | Paquetes | MB |
-| --- | --- | --- |
-| pip | 0 | 2 |
-| uv | 1 | 40 |
-| PDM | 37 | 46 |
-| Hatch | 43 (incluye uv) | 100 |
-| Poetry | 46 | 79 |
-| Poe the Poet | 2 | 5 |
-
-![Peso de cada herramienta](img/o3-peso.png)
 
 ### Rendimiento
 
@@ -134,36 +108,6 @@ que Poe the Poet lanza la orden con `uv run --no-sync`.
 
 ![Coste de cada gestor de tareas](img/o3-tarefas.png)
 
-### Mantenimiento: versiones
-
-| | Versiones en 12 meses | Días desde la última |
-| --- | --- | --- |
-| pip | 10 | 5 |
-| uv | 101 | 3 |
-| Poetry | 13 | 6 |
-| PDM | 20 | 15 |
-| Hatch | 8 | 48 |
-| Poe the Poet | 13 | 61 |
-
-![Versiones publicadas en PyPI](img/o3-manutencao.png)
-
-### Mantenimiento: personas
-
-Personas con commits desde el 15/12/2025, sin contar bots. Es un mínimo, porque
-no se cuentan los commits hechos con un correo que no está asociado a ninguna
-cuenta de GitHub.
-
-| | Personas |
-| --- | --- |
-| pip | 58 |
-| uv | 166 |
-| Poetry | 89 |
-| PDM | 82 |
-| Hatch | 36 |
-| Poe the Poet | 9 |
-
-![Personas con commits en los últimos 12 meses](img/o3-contribuidores.png)
-
 ### Estándares: lockfiles
 
 Todas las herramientas leyeron el mismo `pyproject.toml` (PEP 621 y PEP 735) y
@@ -190,12 +134,6 @@ este no se limita a la plataforma en la que se generó.
 ![Exportación a pylock.toml](img/o3-pylock.png)
 
 [pip-lock]: https://pip.pypa.io/en/stable/cli/pip_lock/
-
-### Fiabilidad
-
-- **uv, PDM, Poetry y pip** generaron e instalaron el lockfile con la
-  configuración por defecto.
-- **Hatch** necesitó la configuración adicional descrita en «Cómo se ha medido».
 
 ### Instalación desde cero en un contenedor
 
@@ -289,36 +227,29 @@ que pesan más (ver «Punto de partida»):
 - **Estándares:** junto con PDM, es el único que cumple todos: usa PEP 621 y
   PEP 735, su lockfile incluye hashes y sirve para varias plataformas, y
   exporta a `pylock.toml`.
-- **Mantenimiento:** 101 versiones en el último año y 166 personas con
-  commits, el máximo entre los candidatos.
 - **Instalación desde cero:** segundo, con 5,92 s, por detrás de pip + venv
   (2,23 s). Casi todo ese tiempo es instalar el propio uv (5,30 s); las
   dependencias las instala en 0,56 s.
-- **Fiabilidad:** funcionó con la configuración por defecto.
 
 En el equipo de desarrollo, además, es el más rápido en todas las operaciones
 medidas.
 
 ### Por qué no los demás gestores de dependencias
 
-- **pip + venv:** es el más rápido desde cero (2,23 s) y el más ligero, porque
-  viene con Python. Pero su lockfile depende de una función experimental, como
+- **pip + venv:** es el más rápido desde cero (2,23 s), porque viene con
+  Python. Pero su lockfile depende de una función experimental, como
   avisa el propio pip, y solo sirve para la plataforma en la que se genera. Es
   deuda técnica justo en la pieza que garantiza que todos instalan lo mismo.
 - **PDM:** cumple los estándares y está en una versión estable, pero tarda
-  10,49 s desde cero, casi el doble que uv, e instala 37 paquetes. Ninguna de
-  las fuentes consultadas lo recomienda.
-- **Poetry:** es el más lento desde cero (18,93 s), el que más paquetes
-  instala (46) y no puede exportar a `pylock.toml`.
+  10,49 s desde cero, casi el doble que uv. Ninguna de las fuentes consultadas
+  lo recomienda.
+- **Poetry:** es el más lento desde cero (18,93 s) y no puede exportar a
+  `pylock.toml`.
 - **Hatch:** necesita configuración adicional para el lockfile, este solo
-  sirve para una plataforma, depende igualmente de uv e instala 43 paquetes. Es
-  además el gestor con menos mantenimiento: 8 versiones y 36 personas con
-  commits en el último año.
+  sirve para una plataforma y depende igualmente de uv.
 
 ### Gestor de tareas: Poe the Poet
 
-- **Pocos paquetes:** solo instala 2.
-- **Ligero:** solo ocupa 5 MB.
 - **Rápido:** ejecuta la tarea `check` en 105 ms, menos que Hatch (130 ms) y
   PDM (276 ms).
 - **Muy rápido de instalar en un contenedor:** 0,61 s con
@@ -334,8 +265,7 @@ medidas.
 Una sola herramienta para dependencias y tareas evitaría una dependencia más.
 Pero uv no tiene gestor de tareas, y los candidatos que hacen las dos cosas,
 PDM y Hatch, se han descartado como gestores de dependencias. Poe the Poet
-solo añade 2 paquetes (5 MB) y se instala como herramienta del usuario, no
-como dependencia del proyecto.
+se instala como herramienta del usuario, no como dependencia del proyecto.
 
 ## Riesgos
 
@@ -346,8 +276,6 @@ como dependencia del proyecto.
   habrá que revisarla al actualizar uv.
 - **Instalar uv es la mayor parte del tiempo desde cero (5,30 s).** En el
   objetivo 5 habrá que buscar la forma más rápida de tenerlo en el contenedor.
-- **Pocas personas mantienen Poe the Poet:** 9 personas con commits en el
-  último año.
 - **Poe the Poet sigue en la versión 0.x** (0.49.0).
 - **La versión de Poe the Poet no queda en `uv.lock`:** se instala como
   herramienta del usuario, así que solo queda fijada en el README
