@@ -1,2 +1,6 @@
 lenguaje: python
 entidad: acaa_sicue/plan_de_estudios.py
+automatizar:
+  fichero: pyproject.toml
+  orden: poe
+test: acaa_sicue/tests/test_plan_de_estudios.py

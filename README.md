@@ -119,6 +119,20 @@ conflicto de horarios obliga a repetir la búsqueda.
 
 ## Lógica de negocio
 
+Un plan de estudios contiene las asignaturas que indica el estudiante: en
+destino, las que escoge cursar; en origen, las que quiere sustituir. Con ellas,
+el M1 comprueba:
+
+- el periodo que cubre cada plan: anual, o semestral del 1º o del 2º semestre;
+- si el plan de destino alcanza los créditos mínimos de la Convocatoria SICUE:
+  24 ECTS en un periodo semestral y 45 en uno anual;
+- si el plan de destino cumple los requisitos de periodo y créditos para
+  sustituir al de origen: los dos planes son del mismo periodo y el de destino
+  tiene al menos los mismos ECTS.
+
+El resto de la lógica, que compara el contenido de las asignaturas, queda para
+un milestone posterior:
+
 Para cada asignatura o grupo de asignaturas de origen se calcula qué parte de su
 temario está recogida en una o varias asignaturas de destino. Cada tema se
 representa con TF-IDF, que da poco peso al vocabulario común a todas las guías,
@@ -158,9 +172,53 @@ orden:
 4. [Milestones][milestones-gh]: el M0 modeliza la
    HU1, y el M1 añade sobre ese modelo la lógica de negocio y sus tests.
 
+## Automatización
+
+Las dependencias se gestionan con [uv][uv] y las tareas, con
+[Poe the Poet][poe]. La justificación de ambas elecciones está en
+[docs/automatizacion.md](docs/automatizacion.md).
+
+### Requisitos
+
+- uv 0.13.15 o una versión 0.13 posterior. `pyproject.toml` exige esa versión
+  (`required-version`), y uv se niega a ejecutarse con otra. Para instalarlo:
+
+  ```sh
+  curl -LsSf https://astral.sh/uv/0.13.15/install.sh | sh
+  ```
+
+  Si ya está instalado con otra versión, `uv self update 0.13.15` la cambia.
+- Poe the Poet 0.49.0, instalado con uv en el espacio del usuario:
+
+  ```sh
+  uv tool install poethepoet==0.49.0
+  ```
+
+  Si después la orden `poe` no se encuentra, `uv tool update-shell` añade al
+  `PATH` el directorio donde uv instala las herramientas. Hay que abrir una
+  terminal nueva para que el cambio surta efecto.
+
+No hace falta instalar Python a mano: si el sistema no tiene Python 3.14 o
+posterior, uv lo descarga.
+
+### Tareas
+
+Se ejecutan desde la raíz del repositorio:
+
+- `poe install`: crea el entorno virtual `.venv` con las dependencias fijadas
+  en `uv.lock`. Falla si `uv.lock` no está al día con `pyproject.toml`.
+- `poe test`: ejecuta con pytest los tests de `acaa_sicue/tests/`. La elección
+  de pytest está justificada en [docs/tests.md](docs/tests.md).
+- `poe check`: comprueba la sintaxis del paquete `acaa_sicue/` con Python
+  3.14, sin instalar dependencias. No necesita `poe install` antes.
+
+Qué ejecuta cada tarea y por qué está en
+[docs/automatizacion.md](docs/automatizacion.md#tareas).
+
 ## Documentación adicional
 
 - [Configuración de git y GitHub](docs/configuration.md)
+- [Elección del test runner y de la biblioteca de aserciones](docs/tests.md)
 - [Fotografía de la tarjeta del juego de rol](docs/img/tarjeta.jpeg)
 
 [convocatoria]: https://www.crue.org/wp-content/uploads/2025/12/00.-Convocatoria_SICUE_2026-2027_vf-1.pdf
@@ -174,3 +232,5 @@ orden:
 [user-stories]: docs/user-stories.md
 [issues-hu]: https://github.com/diego-vigil-sosa/ACAA-SICUE/issues?q=label%3Auser-stories
 [milestones-gh]: https://github.com/diego-vigil-sosa/ACAA-SICUE/milestones
+[uv]: https://docs.astral.sh/uv/
+[poe]: https://poethepoet.natn.io/
