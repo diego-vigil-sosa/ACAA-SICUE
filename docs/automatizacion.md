@@ -12,7 +12,7 @@ es de desarrollo: **pytest**, para los tests. Con tan pocas dependencias, lo
 que tarda cada herramienta en instalarlas en el equipo de desarrollo pesa poco.
 Pesan más:
 
-- que siga los estándares y las buenas prácticas de Python;
+- que siga los estándares de Python;
 - que no aumente la deuda técnica: que sea estable y no dependa de funciones
   experimentales;
 - lo que cuesta instalarla y usarla desde cero en un contenedor y en la
@@ -25,8 +25,6 @@ Se han usado criterios que se pueden medir o comprobar:
 - **Estándares:** si lee la tabla `[project]` (PEP 621) y los grupos de
   dependencias (PEP 735), si el lockfile incluye hashes y sirve para varias
   plataformas, y si puede exportar al formato estándar `pylock.toml` (PEP 751).
-- **Buenas prácticas:** recomendaciones explícitas de una herramienta para
-  proyectos como este, con enlace a la fuente.
 - **Instalación desde cero:** tiempo de instalar la herramienta y las
   dependencias y de ejecutar `check` en un contenedor limpio.
 - **Rendimiento en el equipo de desarrollo:** tiempo de resolver las
@@ -163,59 +161,18 @@ Mediana en segundos de instalar cada gestor de tareas en un contenedor
 
 ![Instalar el gestor de tareas en un contenedor](img/o3-contenedor-tareas.png)
 
-## Buenas prácticas
+## Fuentes consultadas
 
-- **PyPA, [Tool recommendations][pypa-tools]:** es neutral a propósito («this
-  document does not seek to steer the reader towards a particular tool»).
-  Señala pip como instalador estándar y venv como herramienta estándar de
-  entornos virtuales, nombra pip-tools y Pipenv para generar lockfiles y no
-  menciona uv.
-- **PyPA, [Managing Application Dependencies][pypa-tutorial]:** usa Pipenv y
-  enumera como alternativas, en orden alfabético y sin recomendar ninguna,
-  Hatch, micropipenv, PDM, pip-tools, Poetry y uv.
-- **Niels Cautaerts, [guía de gestión de dependencias][cautaerts]**, publicada
-  en noviembre de 2024 y [discutida en r/Python][reddit]: para proyectos que
-  solo dependen de paquetes de Python, como este, dice «For 95% of these types
-  of projects I would recommend uv as an all in one tool». De PDM dice que es
-  «Mostly the same as Poetry». Es anterior a `pip lock` y a la PEP 751, así
-  que su afirmación de que pip no genera lockfiles ya no es exacta.
-- **Python Resources, [Python Package Managers Compared][pyresources]**,
-  publicada en julio de 2026 y actualizada en noviembre de 2026: «The best
-  Python package manager for a new project in 2026 is uv», porque es «fast,
-  actively developed, and the tool most current tutorials point to by
-  default». Recuerda que uv todavía no ha llegado a la versión 1.0. No trata
-  los gestores de tareas.
-- **Adam Hill, [Python package manager comparison][hill]**, de noviembre de
-  2023: compara Poetry, Hatch, PDM y Rye, y no menciona uv porque es anterior.
-  En un comentario de agosto de 2025, el autor dice «I have switched all of my
-  new Python projects to `uv`». En el artículo cuenta que usa Poe the Poet
-  (`poethepoet`) para definir las tareas de sus proyectos.
-- **Tim Hopper, [Python Developer Tooling Handbook][pydevtools-poe]**,
-  actualizado en septiembre de 2026 y comprobado con uv 0.13: explica cómo usar
-  Poe the Poet como gestor de tareas en proyectos con uv, al que describe como
-  «a flexible task runner that works seamlessly with uv projects». Propone
-  instalarlo como herramienta global (`uv tool install poethepoet`) o como
-  dependencia de desarrollo, en cuyo caso hay que lanzarlo con `uv run poe`. No
-  lo compara con otros gestores de tareas.
+No es un criterio, sino contexto. Las dos guías encontradas que recomiendan un
+gestor de dependencias para un proyecto como este recomiendan uv
+([Niels Cautaerts][cautaerts] y [Python Resources][pyresources]), y el
+[Python Developer Tooling Handbook][pydevtools-poe] explica cómo usar Poe the
+Poet con uv. La [guía de la PyPA][pypa-tools] no recomienda ninguna
+herramienta.
 
-Las guías de Niels Cautaerts y de Python Resources son las recomendaciones
-explícitas de un gestor de dependencias encontradas para un caso como este, y
-las dos recomiendan uv. La guía de la PyPA no recomienda ninguna herramienta.
-
-He encontrado varias personas en Reddit y GitHub que recomiendan el uso de uv
-para proyectos Python (por ejemplo, en
-[este hilo de r/learnpython][learnpython]), y también mucha gente recomienda el
-uso de Poe the Poet para acompañar a uv como el gestor de tareas que le hace
-falta. No son artículos ni tutoriales muy fundamentados, pero que quede aquí
-la nota.
-
-[pydevtools-poe]: https://pydevtools.com/handbook/how-to/how-to-use-poe-the-poet-as-a-task-runner-with-uv/
-[pyresources]: https://pythonresources.com/guides/python-package-managers-compared/
-[hill]: https://dev.to/adamghill/python-package-manager-comparison-1g98
-[learnpython]: https://www.reddit.com/r/learnpython/comments/1j1d89l/which_dependency_manager_to_use/
-[pypa-tutorial]: https://packaging.python.org/en/latest/tutorials/managing-dependencies/
 [cautaerts]: https://nielscautaerts.xyz/python-dependency-management-is-a-dumpster-fire.html
-[reddit]: https://www.reddit.com/r/Python/comments/1gphzn2/a_completeish_guide_to_dependency_management_in/
+[pyresources]: https://pythonresources.com/guides/python-package-managers-compared/
+[pydevtools-poe]: https://pydevtools.com/handbook/how-to/how-to-use-poe-the-poet-as-a-task-runner-with-uv/
 
 ## Decisión
 
@@ -241,8 +198,7 @@ medidas.
   avisa el propio pip, y solo sirve para la plataforma en la que se genera. Es
   deuda técnica justo en la pieza que garantiza que todos instalan lo mismo.
 - **PDM:** cumple los estándares y está en una versión estable, pero tarda
-  10,49 s desde cero, casi el doble que uv. Ninguna de las fuentes consultadas
-  lo recomienda.
+  10,49 s desde cero, casi el doble que uv.
 - **Poetry:** es el más lento desde cero (18,93 s) y no puede exportar a
   `pylock.toml`.
 - **Hatch:** necesita configuración adicional para el lockfile, este solo
