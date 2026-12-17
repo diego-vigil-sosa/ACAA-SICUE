@@ -66,12 +66,9 @@ medirlas por el criterio de estándares:
 
 - **Equipo:** Slimbook Excalibur con SlimbookOS (AMD Ryzen AI 9 365, Linux
   7.0.0), Python 3.14.4.
-- **Fecha:** 15/12/2026.
 - **Versiones:** pip 26.3.1, uv 0.13.15, PDM 2.29.8, Poetry 2.5.3, Hatch 1.18.2
   y Poe the Poet 0.49.0, cada una instalada en su propio entorno virtual en el
   espacio del usuario.
-- **Proyecto de prueba:** el mismo `pyproject.toml` para todas, con el paquete
-  `acaa_sicue/` y pytest en el grupo `dev`.
 - **Repeticiones:** el lock y la instalación se han repetido 5 veces, y la
   tarea `check` 10 veces. Se da la mediana.
 - **Mantenimiento:** datos de la API JSON de PyPI y de la API de GitHub
@@ -83,16 +80,9 @@ medirlas por el criterio de estándares:
   se usa la variante más rápida: un venv sin pip propio
   (`python -m venv --without-pip`) en el que instala el pip de la imagen.
 
-Dos herramientas se han medido con una configuración distinta de la que traen
-por defecto:
-
-- **Hatch**, con `locked = true` e `installer = "uv"`. Sin ellas no genera un
-  lockfile o no lo puede aplicar, y sin lockfile no se puede comparar con las
-  demás.
-- **Poetry**, con el keyring desactivado
-  (`PYTHON_KEYRING_BACKEND=keyring.backends.null.Keyring`), para que los
-  tiempos no incluyan las consultas al keyring del sistema. Que funciona con la
-  configuración por defecto se comprueba en «Fiabilidad».
+Hatch se ha medido con una configuración distinta de la que trae por defecto,
+`locked = true` e `installer = "uv"`. Sin ella no genera un lockfile o no lo
+puede aplicar, y sin lockfile no se puede comparar con las demás.
 
 ## Resultados
 
@@ -206,13 +196,9 @@ este no se limita a la plataforma en la que se generó.
 
 ### Fiabilidad
 
-- **uv, PDM y pip** generaron e instalaron el lockfile con la configuración por
-  defecto.
-- **Poetry**, con la configuración por defecto, consulta el keyring del
-  sistema. Aun así, `poetry sync` terminó sin errores.
+- **uv, PDM, Poetry y pip** generaron e instalaron el lockfile con la
+  configuración por defecto.
 - **Hatch** necesitó la configuración adicional descrita en «Cómo se ha medido».
-
-![Poetry con la configuración por defecto](img/o3-keyring.png)
 
 ### Instalación desde cero en un contenedor
 
