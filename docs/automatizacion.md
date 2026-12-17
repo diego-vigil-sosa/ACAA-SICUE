@@ -35,8 +35,7 @@ Se han usado criterios que se pueden medir o comprobar:
 
 ## Candidatos
 
-- **Gestores de dependencias:** pip + venv (referencia sin gestor dedicado),
-  uv, PDM, Poetry y Hatch.
+- **Gestores de dependencias:** uv, PDM y Poetry.
 - **Gestores de tareas:** Poe the Poet y las tareas integradas de PDM y Hatch.
 
 La guía de la PyPA nombra también pip-tools y Pipenv como herramientas para
@@ -48,7 +47,18 @@ medirlas por el criterio de estándares:
 - **Pipenv** declara las dependencias en su propio formato, `Pipfile`, en lugar
   de la tabla `[project]` de `pyproject.toml` ([documentación][pipfile]).
 
+pip + venv no se ha considerado porque no es un gestor de dependencias: pip
+instala paquetes y venv crea el entorno, pero ninguno de los dos gestiona las
+dependencias del proyecto.
+
+Hatch también se ha descartado sin medirlo como gestor de dependencias, porque
+no genera el lockfile por sí mismo. Con `locked = true` escribe un
+`pylock.toml` (PEP 751), pero quien lo genera es `pip lock`, que es
+experimental, o `uv pip compile` si el instalador es uv
+([documentación][hatch-lock]). Medirlo sería medir pip o uv.
+
 [pypa-tools]: https://packaging.python.org/en/latest/guides/tool-recommendations/
+[hatch-lock]: https://hatch.pypa.io/latest/how-to/environment/lockfiles/
 [pip-tools]: https://github.com/pypa/pip-tools
 [pipfile]: https://pipenv.pypa.io/en/latest/pipfile.html
 
@@ -56,7 +66,7 @@ medirlas por el criterio de estándares:
 
 - **Equipo:** Slimbook Excalibur con SlimbookOS (AMD Ryzen AI 9 365, Linux
   7.0.0), Python 3.14.4.
-- **Versiones:** pip 26.3.1, uv 0.13.15, PDM 2.29.8, Poetry 2.5.3, Hatch 1.18.2
+- **Versiones:** uv 0.13.15, PDM 2.29.8, Poetry 2.5.3, Hatch 1.18.2
   y Poe the Poet 0.49.0, cada una instalada en su propio entorno virtual en el
   espacio del usuario.
 - **Repeticiones:** el lock y la instalación se han repetido 5 veces, y la
@@ -64,13 +74,7 @@ medirlas por el criterio de estándares:
 - **Contenedor:** imagen `python:3.14-slim` (Python 3.14.11), 5 repeticiones,
   cada una en un contenedor nuevo y sin caché. Cada herramienta se instala con
   pip, porque la imagen no trae `curl` para los instaladores oficiales, y las
-  dependencias se instalan desde el lockfile, sin el propio proyecto. Para pip
-  se usa la variante más rápida: un venv sin pip propio
-  (`python -m venv --without-pip`) en el que instala el pip de la imagen.
-
-Hatch se ha medido con una configuración distinta de la que trae por defecto,
-`locked = true` e `installer = "uv"`. Sin ella no genera un lockfile o no lo
-puede aplicar, y sin lockfile no se puede comparar con las demás.
+  dependencias se instalan desde el lockfile, sin el propio proyecto.
 
 ## Resultados
 
@@ -81,9 +85,7 @@ instalar desde el lockfile en un `.venv` nuevo, con la caché vacía o llena.
 
 | | Lock | Instalar (vacía) | Instalar (llena) |
 | --- | --- | --- | --- |
-| pip + venv | 0,73 | 3,24 | 1,79 |
 | uv | 0,30 | 0,71 | 0,01 |
-| Hatch | 0,43 | 1,78 | 0,64 |
 | Poetry | 0,88 | 1,21 | 0,70 |
 | PDM | 0,88 | 2,43 | 1,21 |
 
@@ -106,43 +108,24 @@ que Poe the Poet lanza la orden con `uv run --no-sync`.
 
 ![Coste de cada gestor de tareas](img/o3-tarefas.png)
 
-### Estándares: lockfiles
+### Estándares
 
-Todas las herramientas leyeron el mismo `pyproject.toml` (PEP 621 y PEP 735) y
-generaron lockfiles con hashes SHA-256.
-
-Para saber si un lockfile sirve para varias plataformas se ha usado colorama:
-pytest solo depende de él en Windows, así que solo aparece en el lockfile si
-este no se limita a la plataforma en la que se generó.
-
-- **uv, PDM y Poetry** incluyen colorama: sus lockfiles sirven para varias
-  plataformas.
-- **pip y Hatch** no lo incluyen: sus lockfiles solo sirven para la plataforma
-  en la que se generan.
-
-![Hashes y plataformas de cada lockfile](img/o3-lockfiles.png)
-
-### Estándares: `pylock.toml`
+uv, PDM y Poetry leen la tabla `[project]` y los grupos de dependencias, y sus
+lockfiles incluyen hashes y sirven para varias plataformas. Solo se diferencian
+en la exportación a `pylock.toml`:
 
 - **uv y PDM** exportan su lockfile a `pylock.toml`.
-- **pip y Hatch** escriben `pylock.toml` directamente. En pip lo hace
-  [`pip lock`][pip-lock], que está marcado como experimental.
 - **Poetry** no tiene la orden `export` de serie.
 
 ![Exportación a pylock.toml](img/o3-pylock.png)
-
-[pip-lock]: https://pip.pypa.io/en/stable/cli/pip_lock/
 
 ### Instalación desde cero en un contenedor
 
 Mediana en segundos en un contenedor `python:3.14-slim` limpio: instalar la
 herramienta, instalar las dependencias desde el lockfile y ejecutar `check`.
-pip ya viene en la imagen. Al instalar desde `pylock.toml`, pip avisa de que es
-una función experimental.
 
 | | Herramienta | Dependencias | `check` | Total |
 | --- | --- | --- | --- | --- |
-| pip + venv | 0 | 2,19 | 0,03 | 2,23 |
 | uv | 5,30 | 0,56 | 0,08 | 5,92 |
 | PDM | 8,63 | 1,65 | 0,30 | 10,49 |
 | Poetry | 17,20 | 1,40 | 0,31 | 18,93 |
@@ -184,25 +167,18 @@ que pesan más (ver «Punto de partida»):
 - **Estándares:** junto con PDM, es el único que cumple todos: usa PEP 621 y
   PEP 735, su lockfile incluye hashes y sirve para varias plataformas, y
   exporta a `pylock.toml`.
-- **Instalación desde cero:** segundo, con 5,92 s, por detrás de pip + venv
-  (2,23 s). Casi todo ese tiempo es instalar el propio uv (5,30 s); las
-  dependencias las instala en 0,56 s.
+- **Instalación desde cero:** el más rápido, con 5,92 s. Casi todo ese tiempo
+  es instalar el propio uv (5,30 s); las dependencias las instala en 0,56 s.
 
 En el equipo de desarrollo, además, es el más rápido en todas las operaciones
 medidas.
 
 ### Por qué no los demás gestores de dependencias
 
-- **pip + venv:** es el más rápido desde cero (2,23 s), porque viene con
-  Python. Pero su lockfile depende de una función experimental, como
-  avisa el propio pip, y solo sirve para la plataforma en la que se genera. Es
-  deuda técnica justo en la pieza que garantiza que todos instalan lo mismo.
 - **PDM:** cumple los estándares y está en una versión estable, pero tarda
   10,49 s desde cero, casi el doble que uv.
 - **Poetry:** es el más lento desde cero (18,93 s) y no puede exportar a
   `pylock.toml`.
-- **Hatch:** necesita configuración adicional para el lockfile, este solo
-  sirve para una plataforma y depende igualmente de uv.
 
 ### Gestor de tareas: Poe the Poet
 
