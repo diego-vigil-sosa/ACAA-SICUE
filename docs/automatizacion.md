@@ -46,8 +46,7 @@ Se han usado criterios que se pueden medir o comprobar:
 
 - **Gestores de dependencias:** pip + venv (referencia sin gestor dedicado),
   uv, PDM, Poetry y Hatch.
-- **Gestores de tareas:** make, Poe the Poet y las tareas integradas de PDM y
-  Hatch.
+- **Gestores de tareas:** Poe the Poet y las tareas integradas de PDM y Hatch.
 
 La guía de la PyPA nombra también pip-tools y Pipenv como herramientas para
 generar lockfiles ([Tool recommendations][pypa-tools]). Se han descartado sin
@@ -127,8 +126,6 @@ que Poe the Poet lanza la orden con `uv run --no-sync`.
 | | ms |
 | --- | --- |
 | Sin gestor | 31 |
-| make | 33 |
-| make + `uv run --no-sync` | 40 |
 | Poe the Poet | 106 |
 | Poe the Poet, tarea `check` del proyecto | 105 |
 | `uv run` + Poe the Poet | 109 |
@@ -219,11 +216,10 @@ una función experimental.
 ### Instalar el gestor de tareas en un contenedor
 
 Mediana en segundos de instalar cada gestor de tareas en un contenedor
-`python:3.14-slim` limpio, que no trae make.
+`python:3.14-slim` limpio.
 
 | | s |
 | --- | --- |
-| make (`apt-get`) | 3,44 |
 | Poe the Poet (`pip install`) | 1,58 |
 | Poe the Poet (`uv tool install`) | 0,61 |
 
@@ -330,10 +326,6 @@ medidas.
 
 ### Por qué no los demás gestores de tareas
 
-- **make:** no tiene sentido en un proyecto de Python. No forma parte de su
-  ecosistema y, con uv, no hace falta: `uv run` ya ejecuta las herramientas
-  dentro del entorno del proyecto sin activarlo a mano, y las tareas sencillas
-  caben en `pyproject.toml` con un gestor de tareas de Python como el escogido.
 - **Tareas de PDM y Hatch:** obligarían a usar PDM o Hatch como gestor de
   dependencias, y ambos se han descartado.
 
