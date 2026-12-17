@@ -30,8 +30,9 @@ Se han usado criterios que se pueden medir o comprobar:
 - **Rendimiento en el equipo de desarrollo:** tiempo de resolver las
   dependencias (lock) y de instalarlas desde el lockfile con la caché vacía y
   con la caché llena.
-- **Coste del gestor de tareas:** tiempo que añade a cada tarea y tiempo de
-  instalarlo en un contenedor limpio.
+- **Tiempo que añade el gestor de tareas:** diferencia entre ejecutar la tarea
+  `check` con el gestor y ejecutar la misma orden sin él, y tiempo de instalar
+  el gestor en un contenedor limpio.
 
 ## Candidatos
 
@@ -72,8 +73,9 @@ experimental, o `uv pip compile` si el instalador es uv
 - **Repeticiones:** el lock y la instalación se han repetido 5 veces, y la
   tarea `check` 10 veces. Se da la mediana.
 - **Contenedor:** imagen `python:3.14-slim` (Python 3.14.11), 5 repeticiones,
-  cada una en un contenedor nuevo y sin caché. Cada herramienta se instala con
-  pip, porque la imagen no trae `curl` para los instaladores oficiales, y las
+  cada una en un contenedor nuevo y sin caché, como usuario sin privilegios.
+  Cada herramienta se instala con `pip install --user`, porque la imagen no
+  trae `curl` para los instaladores oficiales, y las
   dependencias se instalan desde el lockfile, sin el propio proyecto.
 
 ## Resultados
@@ -85,28 +87,26 @@ instalar desde el lockfile en un `.venv` nuevo, con la caché vacía o llena.
 
 | | Lock | Instalar (vacía) | Instalar (llena) |
 | --- | --- | --- | --- |
-| uv | 0,30 | 0,71 | 0,01 |
-| Poetry | 0,88 | 1,21 | 0,70 |
-| PDM | 0,88 | 2,43 | 1,21 |
+| uv | 0,31 | 0,96 | 0,02 |
+| Poetry | 0,93 | 1,33 | 0,82 |
+| PDM | 0,98 | 2,95 | 1,55 |
 
 ![Tiempos de lock e instalación](img/o3-tempos.png)
 
-### Coste del gestor de tareas
+### Tiempo que añade el gestor de tareas
 
-Mediana en milisegundos de la misma tarea, `python -m compileall -q acaa_sicue`.
-La fila «tarea `check` del proyecto» es la configuración de ACAA-SICUE, en la
-que Poe the Poet lanza la orden con `uv run --no-sync`.
+Mediana en milisegundos de la tarea `check`
+(`python -m compileall -q acaa_sicue`). La referencia es ejecutar esa orden sin
+gestor; «añade» es la diferencia con ella.
 
-| | ms |
-| --- | --- |
-| Sin gestor | 31 |
-| Poe the Poet | 106 |
-| Poe the Poet, tarea `check` del proyecto | 105 |
-| `uv run` + Poe the Poet | 109 |
-| Hatch | 130 |
-| PDM | 276 |
+| | Total (ms) | Añade (ms) |
+| --- | --- | --- |
+| Sin gestor | 39 | — |
+| Poe the Poet | 106 | 67 |
+| Hatch | 148 | 109 |
+| PDM | 302 | 263 |
 
-![Coste de cada gestor de tareas](img/o3-tarefas.png)
+![Tiempo que añade cada gestor de tareas](img/o3-tarefas.png)
 
 ### Estándares
 
@@ -126,9 +126,9 @@ herramienta, instalar las dependencias desde el lockfile y ejecutar `check`.
 
 | | Herramienta | Dependencias | `check` | Total |
 | --- | --- | --- | --- | --- |
-| uv | 5,30 | 0,56 | 0,08 | 5,92 |
-| PDM | 8,63 | 1,65 | 0,30 | 10,49 |
-| Poetry | 17,20 | 1,40 | 0,31 | 18,93 |
+| uv | 3,54 | 0,56 | 0,38 | 4,63 |
+| PDM | 7,86 | 2,92 | 0,94 | 11,96 |
+| Poetry | 10,51 | 1,80 | 0,89 | 13,19 |
 
 ![Instalación desde cero en un contenedor](img/o3-contenedor.png)
 
@@ -139,8 +139,8 @@ Mediana en segundos de instalar cada gestor de tareas en un contenedor
 
 | | s |
 | --- | --- |
-| Poe the Poet (`pip install`) | 1,58 |
-| Poe the Poet (`uv tool install`) | 0,61 |
+| Poe the Poet (`pip install --user`) | 1,59 |
+| Poe the Poet (`uv tool install`, con uv ya instalado) | 1,20 |
 
 ![Instalar el gestor de tareas en un contenedor](img/o3-contenedor-tareas.png)
 
@@ -167,8 +167,8 @@ que pesan más (ver «Punto de partida»):
 - **Estándares:** junto con PDM, es el único que cumple todos: usa PEP 621 y
   PEP 735, su lockfile incluye hashes y sirve para varias plataformas, y
   exporta a `pylock.toml`.
-- **Instalación desde cero:** el más rápido, con 5,92 s. Casi todo ese tiempo
-  es instalar el propio uv (5,30 s); las dependencias las instala en 0,56 s.
+- **Instalación desde cero:** el más rápido, con 4,63 s. Casi todo ese tiempo
+  es instalar el propio uv (3,54 s); las dependencias las instala en 0,56 s.
 
 En el equipo de desarrollo, además, es el más rápido en todas las operaciones
 medidas.
@@ -176,15 +176,15 @@ medidas.
 ### Por qué no los demás gestores de dependencias
 
 - **PDM:** cumple los estándares y está en una versión estable, pero tarda
-  10,49 s desde cero, casi el doble que uv.
-- **Poetry:** es el más lento desde cero (18,93 s) y no puede exportar a
+  11,96 s desde cero, más del doble que uv.
+- **Poetry:** es el más lento desde cero (13,19 s) y no puede exportar a
   `pylock.toml`.
 
 ### Gestor de tareas: Poe the Poet
 
-- **Rápido:** ejecuta la tarea `check` en 105 ms, menos que Hatch (130 ms) y
-  PDM (276 ms).
-- **Muy rápido de instalar en un contenedor:** 0,61 s con
+- **Rápido:** añade 67 ms a la tarea `check`, menos que Hatch (109 ms) y PDM
+  (263 ms).
+- **Muy rápido de instalar en un contenedor:** 1,20 s con
   `uv tool install`.
 
 ### Por qué no los demás gestores de tareas
@@ -206,7 +206,7 @@ se instala como herramienta del usuario, no como dependencia del proyecto.
   bumped for breaking changes», y publica muchas versiones. Por eso
   `pyproject.toml` fija la versión con `required-version = "~=0.13.15"`, y
   habrá que revisarla al actualizar uv.
-- **Instalar uv es la mayor parte del tiempo desde cero (5,30 s).** En el
+- **Instalar uv es la mayor parte del tiempo desde cero (3,54 s).** En el
   objetivo 5 habrá que buscar la forma más rápida de tenerlo en el contenedor.
 - **Poe the Poet sigue en la versión 0.x** (0.49.0).
 - **La versión de Poe the Poet no queda en `uv.lock`:** se instala como
