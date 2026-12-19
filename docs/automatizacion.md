@@ -29,21 +29,6 @@ instalen las mismas versiones.
 
 uv 0.13.15, PDM 2.29.8 y Poetry 2.5.3.
 
-Se han descartado sin medirlos:
-
-- **pip-tools:** genera un lockfile distinto para cada sistema operativo y
-  versión de Python ([README][pip-tools]).
-- **Pipenv:** declara las dependencias en `Pipfile`, no en la tabla
-  `[project]` de `pyproject.toml` ([documentación][pipfile]).
-- **pip + venv:** pip instala paquetes y venv crea el entorno, pero ninguno
-  gestiona las dependencias del proyecto.
-- **Hatch:** no genera el lockfile por sí mismo; lo genera `pip lock` o, con
-  uv como instalador, `uv pip compile` ([documentación][hatch-lock]).
-
-[hatch-lock]: https://hatch.pypa.io/latest/how-to/environment/lockfiles/
-[pip-tools]: https://github.com/pypa/pip-tools
-[pipfile]: https://pipenv.pypa.io/en/latest/pipfile.html
-
 ### Resultados
 
 **Estándares.** uv, PDM y Poetry leen la tabla `[project]` y los grupos de
