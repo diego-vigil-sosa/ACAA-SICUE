@@ -22,8 +22,6 @@ instalen las mismas versiones.
 - **Estándares:** si lee la tabla `[project]` (PEP 621) y los grupos de
   dependencias (PEP 735), si el lockfile incluye hashes y sirve para varias
   plataformas, y si puede exportar al formato estándar `pylock.toml` (PEP 751).
-- **Instalación en workflows:** si tiene una action oficial, mantenida por el
-  propio proyecto, para instalarlo en GitHub Actions (objetivos 5 y 6).
 - **Rendimiento:** tiempo de resolver las dependencias (lock) y de instalarlas
   desde el lockfile con la caché vacía y con la caché llena.
 
@@ -55,18 +53,6 @@ Poetry no tiene la orden `export` de serie.
 
 ![Exportación a pylock.toml](img/o3-pylock.png)
 
-**Instalación en workflows.**
-
-| | Action oficial |
-| --- | --- |
-| uv | [`astral-sh/setup-uv`][setup-uv] |
-| PDM | [`pdm-project/setup-pdm`][setup-pdm] |
-| Poetry | No tiene; su [documentación][poetry-ci] indica instalarlo con pipx, con su instalador o con pip |
-
-[setup-uv]: https://github.com/astral-sh/setup-uv
-[setup-pdm]: https://github.com/pdm-project/setup-pdm
-[poetry-ci]: https://python-poetry.org/docs/#ci-recommendations
-
 **Rendimiento.** Mediana de 5 repeticiones, en segundos. «Lock» es resolver con
 la caché vacía; «instalar» es instalar desde el lockfile en un `.venv` nuevo,
 con la caché vacía o llena. Poetry se ha medido con
@@ -82,9 +68,8 @@ con la caché vacía o llena. Poetry se ha medido con
 
 ### Elección: uv
 
-uv y PDM cumplen los estándares y tienen action oficial; Poetry no cumple
-ninguno de los dos. Entre uv y PDM, uv es el más rápido en todas las
-operaciones medidas.
+uv y PDM cumplen los estándares; Poetry no. Entre uv y PDM, uv es el más
+rápido en todas las operaciones medidas.
 
 ## Gestor de tareas
 
