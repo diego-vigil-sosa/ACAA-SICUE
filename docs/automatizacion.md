@@ -1,8 +1,7 @@
 # Automatización: gestor de dependencias y gestor de tareas
 
 Este documento elige, por separado, el gestor de dependencias y el gestor de
-tareas de ACAA-SICUE con criterios que se pueden medir o comprobar, y explica
-cómo están definidas las tareas en `pyproject.toml`.
+tareas de ACAA-SICUE con criterios que se pueden medir o comprobar.
 
 La lógica de negocio se implementa con código propio, sin bibliotecas externas,
 por lo que el proyecto todavía no tiene dependencias. Las medidas se han hecho
@@ -88,35 +87,3 @@ gestor; «añade» es la diferencia con ella.
 ### Elección: Poe the Poet
 
 Es el que menos tiempo añade a cada tarea.
-
-## Tareas
-
-Las tareas están en `pyproject.toml`:
-
-```toml
-[tool.poe]
-executor = { type = "simple" }
-
-[tool.poe.tasks]
-install = "uv sync --locked"
-check = "uv run --no-sync python -m compileall -q acaa_sicue"
-```
-
-**Por qué el executor `simple`.** Por defecto, Poe the Poet detecta que el
-proyecto usa uv (porque existe `uv.lock`) y ejecuta cada tarea dentro de
-`uv run`. `uv run` actualiza `uv.lock` si no está al día con `pyproject.toml`
-y sincroniza el entorno antes de ejecutar la orden. Con eso, `poe install` se
-convertiría en `uv run uv sync --locked`: el `uv run` de fuera actualizaría
-`uv.lock` y la comprobación de `--locked` ya no fallaría nunca. Con el executor
-`simple`, Poe the Poet ejecuta cada orden tal como está escrita, y lo que hace
-uv se ve en la propia tarea.
-
-**Qué hace cada tarea.**
-
-- `poe install`: `uv sync --locked` crea `.venv` e instala las dependencias
-  tal como están fijadas en `uv.lock`. Con `--locked`, falla si `uv.lock` no
-  está al día con `pyproject.toml`, en lugar de actualizarlo.
-- `poe check`: `uv run --no-sync python -m compileall -q acaa_sicue` comprueba
-  la sintaxis de `acaa_sicue/` con la versión de Python que exige el proyecto,
-  porque la sintaxis válida depende de esa versión. Con `--no-sync` no instala
-  ninguna dependencia, que no hacen falta para comprobar la sintaxis.

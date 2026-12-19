@@ -196,9 +196,6 @@ Se ejecutan desde la raíz del repositorio:
 - `poe check`: comprueba la sintaxis del paquete `acaa_sicue/` con Python
   3.14, sin instalar dependencias. No necesita `poe install` antes.
 
-Qué ejecuta cada tarea y por qué está en
-[docs/automatizacion.md](docs/automatizacion.md#tareas).
-
 ## Documentación adicional
 
 - [Configuración de git y GitHub](docs/configuration.md)
