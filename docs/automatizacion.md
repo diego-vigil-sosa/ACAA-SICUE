@@ -4,8 +4,8 @@ Este documento elige, por separado, el gestor de dependencias y el gestor de
 tareas de ACAA-SICUE.
 
 La lógica de negocio se implementa con código propio, sin bibliotecas externas,
-por lo que el proyecto todavía no tiene dependencias. Por eso, los tiempos de
-lock e instalación de dependencias miden el coste fijo de cada herramienta.
+por lo que el proyecto todavía no tiene dependencias. Por eso, el tiempo de
+creación del entorno virtual mide el coste fijo de cada herramienta.
 
 Todas las medidas se han hecho en un Slimbook Excalibur (AMD Ryzen AI 9 365)
 con SlimbookOS (Linux 7.0.0) y Python 3.14.4, con cada herramienta instalada en
@@ -27,8 +27,7 @@ Solo se escogieron candidatos que:
 ### Criterios
 
 - Tiempo de instalación.
-- Tiempo de resolver las dependencias y de instalarlas desde el lockfile con
-  la caché vacía.
+- Tiempo de crear el entorno virtual a partir del lockfile.
 
 ### Candidatos
 
@@ -50,17 +49,17 @@ con su instalador oficial
 | PDM | 10,77 |
 | Poetry | 12,25 |
 
-#### **Tiempos de lock e instalación de dependencias**
+#### **Tiempo de creación del entorno virtual**
 
-Mediana de 10 repeticiones, en segundos, con la caché vacía. «Lock» es resolver
-las dependencias; «instalar» es instalarlas desde el lockfile en un `.venv`
-nuevo ([`o3-lock-instalar.png`](img/o3-lock-instalar.png)).
+Mediana de 10 repeticiones, en segundos, de la creación de un `.venv` nuevo a
+partir del lockfile
+([`o3-entorno-virtual.png`](img/o3-entorno-virtual.png)).
 
-| | Lock | Instalar |
-| --- | --- | --- |
-| uv | 0,05 | 0,05 |
-| PDM | 0,28 | 0,53 |
-| Poetry | 0,42 | 1,04 |
+| | Entorno virtual (s) |
+| --- | --- |
+| uv | 0,01 |
+| PDM | 0,53 |
+| Poetry | 1,04 |
 
 ### Elección: uv
 
