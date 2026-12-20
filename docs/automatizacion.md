@@ -1,89 +1,117 @@
 # Automatización: gestor de dependencias y gestor de tareas
 
 Este documento elige, por separado, el gestor de dependencias y el gestor de
-tareas de ACAA-SICUE con criterios que se pueden medir o comprobar.
+tareas de ACAA-SICUE.
 
 La lógica de negocio se implementa con código propio, sin bibliotecas externas,
-por lo que el proyecto todavía no tiene dependencias. Las medidas se han hecho
-con pytest como única dependencia de desarrollo.
+por lo que el proyecto todavía no tiene dependencias. Por eso, los tiempos de
+lock e instalación de dependencias miden el coste fijo de cada herramienta.
 
-Todas las medidas se han hecho en un Slimbook Excalibur con SlimbookOS (AMD
-Ryzen AI 9 365, Linux 7.0.0) y Python 3.14.4, con cada herramienta instalada en
-su propio entorno virtual en el espacio del usuario. Se da la mediana.
+Todas las medidas se han hecho en un Slimbook Excalibur (AMD Ryzen AI 9 365)
+con SlimbookOS (Linux 7.0.0) y Python 3.14.4, con cada herramienta instalada en
+el espacio del usuario. Las órdenes usadas y sus resultados están en
+[`docs/img/`](img/).
 
 ## Gestor de dependencias
 
 Instala las dependencias del proyecto y las fija en un lockfile para que todos
 instalen las mismas versiones.
 
+### Filtro de selección de candidatos
+
+Solo se escogieron candidatos que:
+
+- leen las tablas `[project]` y `[dependency-groups]` de `pyproject.toml`;
+- generan un lockfile que incluye hashes y sirve para varias plataformas.
+
 ### Criterios
 
-- **Estándares:** si lee la tabla `[project]` (PEP 621) y los grupos de
-  dependencias (PEP 735), si el lockfile incluye hashes y sirve para varias
-  plataformas, y si puede exportar al formato estándar `pylock.toml` (PEP 751).
-- **Rendimiento:** tiempo de resolver las dependencias (lock) y de instalarlas
-  desde el lockfile con la caché vacía y con la caché llena.
+- Tiempo de instalación.
+- Tiempo de resolver las dependencias y de instalarlas desde el lockfile con
+  la caché vacía.
 
 ### Candidatos
 
-uv 0.13.15, PDM 2.29.8 y Poetry 2.5.3.
+- [uv](https://docs.astral.sh/uv/) 0.13.15
+- [PDM](https://pdm-project.org/en/latest/) 2.29.8
+- [Poetry](https://python-poetry.org/docs/) 2.5.3
 
 ### Resultados
 
-**Estándares.** uv, PDM y Poetry leen la tabla `[project]` y los grupos de
-dependencias, y sus lockfiles incluyen hashes y sirven para varias plataformas.
-Solo se diferencian en la exportación a `pylock.toml`: uv y PDM la tienen;
-Poetry no tiene la orden `export` de serie.
+#### **Tiempo de instalación**
 
-![Exportación a pylock.toml](img/o3-pylock.png)
+Mediana de 10 repeticiones, en segundos, de la instalación de la herramienta
+con su instalador oficial
+([`o3-instalacion-dependencias.png`](img/o3-instalacion-dependencias.png)).
 
-**Rendimiento.** Mediana de 5 repeticiones, en segundos. «Lock» es resolver con
-la caché vacía; «instalar» es instalar desde el lockfile en un `.venv` nuevo,
-con la caché vacía o llena. Poetry se ha medido con
-`PYTHON_KEYRING_BACKEND=keyring.backends.null.Keyring`.
+| | Instalación (s) |
+| --- | --- |
+| uv | 2,64 |
+| PDM | 10,77 |
+| Poetry | 12,25 |
 
-| | Lock | Instalar (vacía) | Instalar (llena) |
-| --- | --- | --- | --- |
-| uv | 0,31 | 0,96 | 0,02 |
-| Poetry | 0,93 | 1,33 | 0,82 |
-| PDM | 0,98 | 2,95 | 1,55 |
+#### **Tiempos de lock e instalación de dependencias**
 
-![Tiempos de lock e instalación](img/o3-tempos.png)
+Mediana de 10 repeticiones, en segundos, con la caché vacía. «Lock» es resolver
+las dependencias; «instalar» es instalarlas desde el lockfile en un `.venv`
+nuevo ([`o3-lock-instalar.png`](img/o3-lock-instalar.png)).
+
+| | Lock | Instalar |
+| --- | --- | --- |
+| uv | 0,05 | 0,05 |
+| PDM | 0,28 | 0,53 |
+| Poetry | 0,42 | 1,04 |
 
 ### Elección: uv
 
-uv y PDM cumplen los estándares; Poetry no. Entre uv y PDM, uv es el más
-rápido en todas las operaciones medidas.
+uv es el más rápido en todas las operaciones medidas.
 
 ## Gestor de tareas
 
-Lanza cada tarea del proyecto (instalar las dependencias, comprobar la
-sintaxis) con una sola orden.
+Automatiza las tareas del proyecto.
+
+### Filtro de selección de candidatos
+
+Solo se escogieron candidatos que definen las tareas en `pyproject.toml`.
 
 ### Criterios
 
-- **Tiempo que añade a cada tarea:** diferencia entre ejecutar la tarea `check`
-  con el gestor y ejecutar la misma orden sin él.
+- Tiempo de instalación.
+- Tiempo que lleva ejecutar la tarea `check`.
 
 ### Candidatos
 
-Poe the Poet 0.49.0 y las tareas integradas de PDM 2.29.8 y de Hatch 1.18.2.
+- [Poe the Poet](https://poethepoet.natn.io/) 0.49.0
+- [PDM](https://pdm-project.org/en/latest/usage/scripts/) 2.29.8
+- [Hatch](https://hatch.pypa.io/latest/config/environment/overview/) 1.18.2
 
 ### Resultados
 
+#### **Tiempo de instalación**
+
+Mediana de 10 repeticiones, en segundos, de la instalación de la herramienta
+([`o3-instalacion-tareas.png`](img/o3-instalacion-tareas.png)). Poe the Poet y
+PDM se instalan con `uv tool install`, ya que uv es el gestor de dependencias
+elegido; por eso PDM tarda menos aquí que en la tabla anterior.
+
+| | Instalación (s) |
+| --- | --- |
+| Poe the Poet | 0,62 |
+| PDM | 2,60 |
+| Hatch | 8,25 |
+
+#### **Tiempo de ejecución de la tarea `check`**
+
 Mediana de 10 repeticiones, en milisegundos, de la tarea `check`
-(`python -m compileall -q acaa_sicue`). La referencia es ejecutar esa orden sin
-gestor; «añade» es la diferencia con ella.
+(`uv run --no-sync python -m compileall -q acaa_sicue`)
+([`o3-check.png`](img/o3-check.png)).
 
-| | Total (ms) | Añade (ms) |
-| --- | --- | --- |
-| Sin gestor | 39 | — |
-| Poe the Poet | 106 | 67 |
-| Hatch | 148 | 109 |
-| PDM | 302 | 263 |
-
-![Tiempo que añade cada gestor de tareas](img/o3-tarefas.png)
+| | `check` (ms) |
+| --- | --- |
+| Poe the Poet | 113 |
+| PDM | 353 |
+| Hatch | 159 |
 
 ### Elección: Poe the Poet
 
-Es el que menos tiempo añade a cada tarea.
+Poe the Poet es el más rápido en todas las operaciones medidas.
