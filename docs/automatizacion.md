@@ -8,9 +8,12 @@ por lo que el proyecto todavía no tiene dependencias. Por eso, el tiempo de
 creación del entorno virtual mide el coste fijo de cada herramienta.
 
 Todas las medidas se han hecho en un Slimbook Excalibur (AMD Ryzen AI 9 365)
-con SlimbookOS (Linux 7.0.0) y Python 3.14.4, con cada herramienta instalada en
-el espacio del usuario. Las órdenes usadas y sus resultados están en
-[`docs/img/`](img/).
+con SlimbookOS (Linux 7.0.0) y Python 3.14.4, usando
+[hyperfine](https://github.com/sharkdp/hyperfine) 1.19.0 con 10 repeticiones
+precedidas de calentamiento. Cada herramienta se instala con el método recomendado en
+su documentación. Las órdenes están en
+[`objetivo-3/medidas.sh`](objetivo-3/medidas.sh), que ejecuta cada medida en un
+entorno limpio, y los resultados en las capturas enlazadas en cada tabla.
 
 ## Gestor de dependencias
 
@@ -31,35 +34,33 @@ Solo se escogieron candidatos que:
 
 ### Candidatos
 
-- [uv](https://docs.astral.sh/uv/) 0.13.15
-- [PDM](https://pdm-project.org/en/latest/) 2.29.8
-- [Poetry](https://python-poetry.org/docs/) 2.5.3
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13.15
+- [PDM](https://pdm-project.org/en/latest/#installation) 2.29.8
+- [Poetry](https://python-poetry.org/docs/#installation) 2.5.3
 
 ### Resultados
 
 #### **Tiempo de instalación**
 
-Mediana de 10 repeticiones, en segundos, de la instalación de la herramienta
-con su instalador oficial
-([`o3-instalacion-dependencias.png`](img/o3-instalacion-dependencias.png)).
+Instalación desde cero, sin caché
+([`instalacion-dependencias.png`](objetivo-3/instalacion-dependencias.png)).
 
-| | Instalación (s) |
-| --- | --- |
-| uv | 2,64 |
-| PDM | 10,77 |
-| Poetry | 12,25 |
+| | Media ± σ (s) | Mín … máx (s) |
+| --- | --- | --- |
+| uv | 3,48 ± 2,37 | 2,26 … 9,56 |
+| PDM | 20,95 ± 5,82 | 14,96 … 29,31 |
+| Poetry | 16,06 ± 4,75 | 11,72 … 24,60 |
 
 #### **Tiempo de creación del entorno virtual**
 
-Mediana de 10 repeticiones, en segundos, de la creación de un `.venv` nuevo a
-partir del lockfile
-([`o3-entorno-virtual.png`](img/o3-entorno-virtual.png)).
+Creación de un `.venv` nuevo a partir del lockfile, sin caché
+([`entorno-virtual.png`](objetivo-3/entorno-virtual.png)).
 
-| | Entorno virtual (s) |
-| --- | --- |
-| uv | 0,01 |
-| PDM | 0,53 |
-| Poetry | 1,04 |
+| | Media ± σ (ms) | Mín … máx (ms) |
+| --- | --- | --- |
+| uv | 48,2 ± 5,4 | 41,0 … 59,4 |
+| PDM | 991,4 ± 65,5 | 902,5 … 1126,5 |
+| Poetry | 710,5 ± 9,9 | 695,8 … 725,0 |
 
 ### Elección: uv
 
@@ -81,35 +82,35 @@ Solo se escogieron candidatos que definen las tareas en `pyproject.toml`.
 ### Candidatos
 
 - [Poe the Poet](https://poethepoet.natn.io/) 0.49.0
+  ([instalación](https://poethepoet.natn.io/installation.html))
 - [PDM](https://pdm-project.org/en/latest/usage/scripts/) 2.29.8
+  ([instalación](https://pdm-project.org/en/latest/#installation))
 - [Hatch](https://hatch.pypa.io/latest/config/environment/overview/) 1.18.2
+  ([instalación](https://hatch.pypa.io/latest/install/))
 
 ### Resultados
 
 #### **Tiempo de instalación**
 
-Mediana de 10 repeticiones, en segundos, de la instalación de la herramienta
-([`o3-instalacion-tareas.png`](img/o3-instalacion-tareas.png)). Poe the Poet y
-PDM se instalan con `uv tool install`, ya que uv es el gestor de dependencias
-elegido; por eso PDM tarda menos aquí que en la tabla anterior.
+Instalación desde cero, sin caché
+([`instalacion-tareas.png`](objetivo-3/instalacion-tareas.png)).
 
-| | Instalación (s) |
-| --- | --- |
-| Poe the Poet | 0,62 |
-| PDM | 2,60 |
-| Hatch | 8,25 |
+| | Media ± σ (s) | Mín … máx (s) |
+| --- | --- | --- |
+| Poe the Poet | 0,60 ± 0,07 | 0,54 … 0,77 |
+| PDM | 16,53 ± 4,61 | 12,25 … 25,53 |
+| Hatch | 8,63 ± 2,25 | 6,43 … 12,28 |
 
 #### **Tiempo de ejecución de la tarea `check`**
 
-Mediana de 10 repeticiones, en milisegundos, de la tarea `check`
-(`uv run --no-sync python -m compileall -q acaa_sicue`)
-([`o3-check.png`](img/o3-check.png)).
+La misma tarea `check` (`python3 -m compileall -q acaa_sicue`) definida en
+cada herramienta ([`check.png`](objetivo-3/check.png)).
 
-| | `check` (ms) |
-| --- | --- |
-| Poe the Poet | 113 |
-| PDM | 353 |
-| Hatch | 159 |
+| | Media ± σ (ms) | Mín … máx (ms) |
+| --- | --- | --- |
+| Poe the Poet | 107,4 ± 5,7 | 99,5 … 116,7 |
+| PDM | 326,6 ± 16,8 | 296,3 … 344,7 |
+| Hatch | 144,0 ± 10,4 | 130,5 … 162,3 |
 
 ### Elección: Poe the Poet
 
